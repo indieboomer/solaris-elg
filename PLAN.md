@@ -6,7 +6,7 @@
 | 0.2.0 | Frozen `protocol.yaml`, leakage control, simulations, M0/M1, Quick | ELG-4 forecasts or the documented reason why the test cannot run | ✅ 2026-12-14 |
 | 0.2.1 | Sky screen (all-sky map, fields, optional imagery); verdict on the Overview card | The three targets and their fields on the sky | ✅ 2026-12-14 |
 | 0.3.0 | Information layer: secondary protocol, admissibility, matched OU null, recovery, FDR, Information screen | SOLARIS metrics for ELG-4 with N/A reasons | ✅ 2026-12-14 |
-| 0.4.0 | Secondary analyses: optical–IR lags, W1, long vs short history, dips and recovery; PSF-screen variant of the primary test (exploratory) | Lag and dip results in one FDR family | |
+| 0.4.0 | Secondary analyses: optical–IR lags, W1, long vs short history, dips and recovery; PSF-screen variant of the primary test (exploratory) | Lag and dip results in one FDR family | ✅ 2026-12-14 |
 | 0.5.0 | Controls v2 (new primary protocol version, exploratory): amplitude-matched controls from a wider field; Standard/Extended | Exchangeable controls or a documented reason | |
 | 1.0.0 | Three targets, controls, secondary analyses, export, deployment tests | Repeatable experiment and an independent Portainer package | |
 
@@ -25,6 +25,14 @@ equal-cadence metrics on admissible segments only; matched OU null and recovery 
 in each band's real sampling; per-season table, most unusual season repeated in the null,
 one-season-out influence; WISE ordinal metrics inside visits with a shuffle null; control pool
 by amplitude; BH FDR over the family. Results: RESULTS R-E8.
+
+## 0.4.0 — done
+
+`exploratory.yaml` (own freeze state): 32-variant grid (W2/W1 × r/g × lag 0/30/90/180 d ×
+window 30/90 d) plus a PSF-screened primary variant, each with 99 red-noise realizations in its
+own sampling; memory (expanding vs last 4 units, descriptive); dips from a running median
+(±30 d, ±5 d excluded, < −3σ on ≥ 2 nights), fall and recovery assessed separately with
+censoring, confirmation in the other band, matched OU null (199); BH FDR. Results: RESULTS R-E9.
 
 ## 1.0.0 — to do
 

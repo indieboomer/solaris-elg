@@ -202,6 +202,22 @@ relative flux per object id; WISE single exposures inside visits.
 - **Controls:** the stars downloaded for the primary controls, same screen and metrics,
   shown against amplitude only (no p-value).
 
+## 5c. Exploratory analyses (0.4.0, `exploratory.yaml`)
+
+- **Forecast variants:** the frozen primary protocol with `ir_band` (W2, W1), `optical_band`
+  (r, g), `optical_lag_days` (0, 30, 90, 180: the optical window ends that long before the unit)
+  and `optical_window_days` (30, 90) changed, plus the primary settings on PSF-screened ZTF. Each
+  variant: feasibility from coverage only, 99 red-noise realizations in its own sampling, then the
+  target; p = (1 + #null Δ ≥ Δ)/(1 + M). The primary-settings variant is a reference, outside the family.
+- **Memory:** M0 with the expanding window vs M0 trained on the last 4 units (descriptive).
+- **Dips:** residual from a running median over ±30 d excluding ±5 d (≥ 6 nights), robust σ from
+  the MAD; an event is ≥ 2 nights below −3σ joined within 10 d. Fall = minimum − last night above
+  −1σ before it; recovery = first later night above −1σ, censored by a gap > 20 d or the end of
+  data; Kaplan–Meier median. Confirmation: a night of the other band within 3 d below −2σ. Null:
+  matched OU per band (199). Tested: number of events (one-sided) and the fraction of falls faster
+  than recoveries (binomial against the pooled null fraction).
+- **Inference:** BH FDR (q = 0.05) over all variant and dip p-values of all targets.
+
 ## 6. Independence
 
 All ZTF and NEOWISE data up to the author's selection date may have been inspected by the
@@ -244,6 +260,18 @@ uwzględnienie znanych procesów naturalnych?
 - **Niezależność:** wszystkie wyniki są retrospektywne, bo autor wybierał cele, mając dostęp
   do tych samych danych.
 - **Ograniczenie (0.1.0):** żadna prognoza nie była jeszcze policzona.
+
+**Wersja 0.4.0 (analizy eksploracyjne).**
+- **Warianty testu:** 33 warianty (W1 zamiast W2, pasmo g, optyka wyprzedzająca podczerwień o
+  30–180 dni, dłuższe okno, cięcie PSF), każdy z własnym rozkładem zerowym.
+- **Wynik:** w W2 żaden wariant nie daje zysku. W W1 zysk jest duży, ale pochodzi z jednej
+  jednostki: w styczniu 2024 gwiazda pojaśniała jednocześnie w optyce (+25 %) i w W1 (+5 %).
+  Bez sezonu 2024 efekt znika. Po korekcie FDR nic nie przechodzi (najmniejsze q = 0,063).
+- **Przygaśnięcia:** w paśmie g trzy płytkie (około 10 %), krótkie przygaśnięcia, w r żadnego.
+  Powrót jest szybszy niż spadek, czyli odwrotnie niż przy zaćmieniu pyłem. Po FDR nieistotne.
+- **Odczyt:** jedno wspólne pojaśnienie na początku 2024 roku, typowe dla aktywności gwiazdy albo
+  skoku kalibracji. Jedno zdarzenie nie pozwala tego rozstrzygnąć. Nic z tego nie dotyczy życia
+  ani technologii.
 
 **Wersja 0.3.0 (warstwa informacyjna, eksploracyjna).**
 - **Cel:** sprawdzić pomysł SOLARIS, czyli czy zmienność gwiazdy ma strukturę, której nie

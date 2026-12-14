@@ -21,6 +21,7 @@
     <a href="#/object" data-view="object">Object Lab</a>
     <a href="#/controls" data-view="controls">Controls &amp; Models</a>
     <a href="#/information" data-view="information">Information</a>
+    <a href="#/exploratory" data-view="exploratory">Exploratory</a>
     <a href="#/center" data-view="center">Experiment Center</a>
     <a href="#/evidence" data-view="evidence">Evidence &amp; Report</a>
   </nav>
@@ -196,6 +197,38 @@
     </div>
   </section>
 
+  <!-- EXPLORATORY ----------------------------------------------------------------------->
+  <section class="view page" id="view-exploratory">
+    <div class="panel hero">
+      <div class="eyebrow">Exploratory analyses · own protocol</div>
+      <h2>Variants of the forecast test, memory, dips and recovery</h2>
+      <p class="muted small">Each variant is the frozen primary protocol with one or more settings changed: W1 instead of W2,
+        ZTF g instead of r, the optical window shifted back by a lag (does the optical lead the infrared?), a longer window, or
+        PSF-screened ZTF. Each has its own red-noise null in its own sampling (<b>synthetic</b>). Dips are defined from a running
+        median and assessed separately (fall, recovery with censoring, confirmation in the other band) against a matched OU null.
+        All p-values form one BH family. The variant equal to the primary settings is a reference only: the confirmatory result
+        is in Controls &amp; Models and is not replaced. Nothing here bears on life or technology.</p>
+      <div id="xp-protocol" class="small"></div>
+      <pre id="xp-yaml" class="tiny scroll hidden" style="max-height:380px"></pre>
+    </div>
+    <div class="panel"><h4>Family (all targets, BH FDR)</h4><div class="scroll short"><table class="table" id="xp-family"></table></div>
+      <div class="tiny muted" id="xp-family-note"></div></div>
+    <div class="row gap" style="margin:.6rem 0"><span class="small muted">Target</span><select id="xp-target"></select></div>
+    <div id="xp-na" class="panel hidden"></div>
+    <div id="xp-body">
+      <div class="panel"><h4>Δ per variant vs its null (click a variant)</h4><div id="xp-delta" class="plot tall"></div>
+        <div class="tiny muted">Amber: primary settings (reference). Teal: p &lt; 0.05 before FDR. Bars: ± se over the test units.</div></div>
+      <div class="grid2">
+        <div class="panel"><h4 id="xp-unit-title">Per unit</h4><div id="xp-units" class="plot"></div>
+          <div class="tiny muted" id="xp-memory"></div></div>
+        <div class="panel"><h4>Variants</h4><div class="scroll"><table class="table" id="xp-variants"></table></div></div>
+      </div>
+      <div class="panel"><h4>Dips and recovery (ZTF)</h4><div class="seg" id="xp-dband"></div>
+        <div id="xp-dips" class="plot"></div><div class="tiny muted" id="xp-dips-note"></div>
+        <div class="scroll"><table class="table" id="xp-events"></table></div></div>
+    </div>
+  </section>
+
   <!-- EXPERIMENT CENTER --------------------------------------------------------------->
   <section class="view page" id="view-center">
     <div class="tiles" id="tiles"></div>
@@ -252,5 +285,6 @@
 <script src="js/controls.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/information.js"></script>
+<script src="js/exploratory.js"></script>
 </body>
 </html>

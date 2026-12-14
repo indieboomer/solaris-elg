@@ -1,0 +1,56 @@
+# SOLARIS-ELG exploratory protocol 0.4.0: secondary analyses of the brief §D (lags, W1, memory)
+# and §D dips/recovery. Frozen (own SHA, own state) before any variant of a target is computed.
+# Every result is EXPLORATORY: the full grid is reported, BH FDR over the whole family, and no
+# variant replaces the confirmatory primary result (protocol.yaml, reported separately).
+protocol_version: "0.4.0"
+written: "2026-12-14"
+kind: exploratory
+
+notes_before_freeze:
+  - "Known before writing: the confirmatory ELG-4 result (Δ = -0.120, 5 test units) and the 0.3.0
+    information-layer result (no departure from a matched OU process after the PSF screen).
+    No variant of the forecast test and no dip statistic had been computed for any target."
+
+variants:
+  # Each variant is the frozen primary protocol with only these keys changed (data / design).
+  # The variant equal to the primary settings is shown for reference and is not in the family.
+  grid:
+    ir_band: [W2, W1]
+    optical_band: [r, g]
+    optical_lag_days: [0, 30, 90, 180]
+    optical_window_days: [30, 90]
+  # One extra variant: primary settings on ZTF exposures that pass the PSF screen.
+  psf_screen: {max_chi: 4.0, max_abs_sharp: 0.25}
+  # Memory (descriptive, not in the family): M0 with only the last k training units vs the
+  # expanding window of the primary test; gain = mean log-predictive difference per unit.
+  memory_train_window_units: 4
+  null_model:
+    scenario: red_noise          # the primary reference null, in each variant's own sampling
+    m: 99
+    seed: 20261216
+  # p = (1 + #null Δ >= Δ_target) / (1 + M), one-sided (a gain is the hypothesis).
+
+dips:
+  bands: [r, g]
+  psf_screen: {max_chi: 4.0, max_abs_sharp: 0.25}
+  baseline_half_window_days: 30   # running median of the nights within ±30 d ...
+  baseline_exclude_days: 5        # ... excluding the nights within ±5 d of the night itself
+  baseline_min_nights: 6
+  threshold_sigma: 3.0            # residual below -3 robust sigma (1.4826 MAD of all residuals)
+  min_nights: 2                   # an event needs >= 2 such nights ...
+  join_days: 10                   # ... joined when closer than 10 d
+  recovery_sigma: 1.0             # recovered at the first later night with residual > -1 sigma
+  censor_gap_days: 20             # a gap > 20 d before recovery censors the recovery time
+  confirm_days: 3                 # the other band confirms if it has a night within 3 d ...
+  confirm_sigma: 2.0              # ... below -2 sigma in that band
+  null_model:
+    model: matched OU per band (ML with the errors), real times and errors
+    m: 199
+    seed: 20261217
+  # Statistics with a p-value (one-sided against the null): number of events per band, and the
+  # fraction of events whose fall is faster than their recovery. Recovery times are summarised
+  # with a Kaplan-Meier median (censoring respected); shape repeatability is descriptive.
+
+inference:
+  fdr: bh
+  q: 0.05

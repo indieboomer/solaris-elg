@@ -165,3 +165,18 @@ export work.
    q ≤ 0.05; control pool metrics for 66 stars.
 7. Tests: 41 pass (10 new: separate freeze, estimator limits, physical-lag pairs, OU timescale,
    Kalman white-noise limit, dips vs null, PSF screen, admissibility, recovery N/A, BH).
+
+## 2026-12-14 · 0.3.0 on the server; 0.4.0 · exploratory analyses (development volume)
+
+- Server: 0.3.0 deployed (user's request); information layer job 3 (user's request) froze the
+  secondary protocol `d69de89ad3e5`; 27 tests, none at q ≤ 0.05.
+- 0.4.0: `exploratory.yaml` written before any variant or dip statistic was computed; known
+  beforehand are listed in its `notes_before_freeze`. `forecast.py` takes `ir_band`,
+  `optical_lag_days` and `design.train_window_units` with defaults that reproduce the primary
+  test exactly (tested; the dev reference variant gives Δ = −0.120 as the confirmatory run).
+- Dev job 7 failed: YAML reads a key named `null` as None. Renamed to `null_model` before any
+  target value was computed (job 7 stopped while reading the protocol).
+- Dev jobs 8–9: 1881 variant and 398 dip null realizations, about 4 min. R-E9.
+- Plot layouts now merge axis styles (grid colours were lost when a view set an axis).
+- Tests: 48 pass (7 new: defaults reproduce the primary, lag shift, training window, grid,
+  injected dips found with fall/recovery, Kaplan–Meier and binomial, separate protocol).

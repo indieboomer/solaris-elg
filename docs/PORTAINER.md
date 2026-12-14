@@ -8,7 +8,7 @@ so it can run next to SOLARIS (port 8090) or on a host without it.
 
 1. Copy `solaris-elg-<version>.tar` to the machine with the browser.
 2. Optional: check the checksum against `SHA256SUMS`, for example
-   `sha256sum -c SHA256SUMS` or `certutil -hashfile solaris-elg-0.3.0.tar SHA256` on Windows.
+   `sha256sum -c SHA256SUMS` or `certutil -hashfile solaris-elg-0.4.0.tar SHA256` on Windows.
 3. Portainer → **Images** → **Import** → choose the `.tar` → **Upload**.
    The image appears as `solaris-elg:<version>`.
 

@@ -71,6 +71,10 @@ def leakage_check(units: pd.DataFrame, p: dict, seed: int = 7) -> dict:
             "changed": "W2 flux and optical feature of every unit after the cut-off"}
 
 
+def coverage(units: pd.DataFrame, p: dict) -> dict:
+    return _coverage(units, p)
+
+
 def _coverage(units: pd.DataFrame, p: dict) -> dict:
     """Feasibility from the optical coverage only (no flux values are used)."""
     dz = p["design"]

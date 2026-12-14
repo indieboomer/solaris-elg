@@ -22,7 +22,10 @@ Searching for information anomalies in potential technosignature candidates.
 
 ## Status
 
-**Version 0.3.0** — information layer (first step of 1.0.0): SOLARIS information metrics on
+**Version 0.4.0** — exploratory analyses under their own frozen protocol (`exploratory.yaml`):
+33 variants of the forecast test (W1, ZTF g, optical lag 0–180 d, window 30/90 d, PSF screen),
+each with its own red-noise null; memory of the W2 history; dips and recovery in ZTF against a
+matched OU null; BH FDR; **Exploratory** screen. **0.3.0** — information layer (first step of 1.0.0): SOLARIS information metrics on
 ZTF and WISE under a separately frozen, exploratory protocol (`secondary.yaml`), each checked
 for signal recovery in the target's own sampling against a matched OU null, BH FDR over the
 family; **Information** screen. **0.2.1** — new **Sky** screen: the three targets (and the withdrawn ELG-2/3) on an
@@ -37,10 +40,10 @@ after the download. 0.1.0 brought the repository, stack, audit, ingestion and Ob
 
 | | |
 |---|---|
-| Portainer | import `dist/solaris-elg-0.3.0.tar`, add the stack from `dist/docker-compose.portainer.yml`; details in [docs/PORTAINER.md](docs/PORTAINER.md) |
+| Portainer | import `dist/solaris-elg-0.4.0.tar`, add the stack from `dist/docker-compose.portainer.yml`; details in [docs/PORTAINER.md](docs/PORTAINER.md) |
 | Development | `docker compose up -d --build` → http://localhost:8091 |
-| Tests | `docker run --rm --entrypoint python solaris-elg:0.3.0 -m pytest -q tests` |
-| Release | `scripts/build_release.sh 0.3.0` (build, tests, compose validation, `docker save`, SHA256SUMS) |
+| Tests | `docker run --rm --entrypoint python solaris-elg:0.4.0 -m pytest -q tests` |
+| Release | `scripts/build_release.sh 0.4.0` (build, tests, compose validation, `docker save`, SHA256SUMS) |
 
 Defaults: host port **8091** (`ELG_PORT`), volume **`solaris-elg-data`** at `/data`, network
 **`solaris-elg-net`**. It runs on a host without SOLARIS and next to it (SOLARIS uses 8090).
@@ -61,6 +64,9 @@ Nothing is downloaded at start; the first page offers **Run Quick**.
 - **Information** — secondary protocol, the FDR family, per target and band: admissibility,
   metrics vs the matched OU null (synthetic) with recovery AUCs and N/A reasons, seasons and the
   most unusual season, one-season-out influence, WISE inside visits, the control pool by amplitude.
+- **Exploratory** — Δ of every forecast variant against its own null, per-unit forecasts of a
+  chosen variant, memory, dips (residual curve, events with fall, recovery, censoring and
+  confirmation in the other band), the BH family.
 - **Experiment Center** — queue (pause, resume, cancel, retry), runs per target, transfer
   estimate, file import when an archive is down, research log.
 - **Evidence & Report** — author / reproduction / archive / independent data, the pinned

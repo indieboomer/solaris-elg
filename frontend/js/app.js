@@ -42,6 +42,9 @@ const COLORS = { teal: "#5cc8c4", blue: "#5b8fd9", violet: "#9a86d4", amber: "#e
 const BAND_COLORS = { g: "#6fbf73", r: "#d76a6a", i: "#c9a26b", W1: "#5b8fd9", W2: "#9a86d4" };
 
 function plotLayout(extra = {}) {
+  const AX = { gridcolor: "rgba(190,205,220,0.07)", zerolinecolor: "rgba(190,205,220,0.15)", linecolor: "rgba(190,205,220,0.2)" };
+  extra = Object.assign({}, extra);
+  for (const k of Object.keys(extra)) if (/^[xy]axis\d*$/.test(k)) extra[k] = Object.assign({}, AX, extra[k]);
   return Object.assign({
     paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
     font: { family: "Inter, Segoe UI, sans-serif", color: COLORS.silver, size: 11 },

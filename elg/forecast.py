@@ -45,9 +45,10 @@ def units_from_tables(wise_clean: pd.DataFrame, ztf_clean_nights: pd.DataFrame, 
         prev_end = r["max"]
     w = w.assign(unit=w["visit"].map(unit_of_visit))
     nights = ztf_clean_nights[ztf_clean_nights["band"] == d["optical_band"]] if len(ztf_clean_nights) else ztf_clean_nights
+    band = str(d.get("ir_band", "W2")).lower()          # exploratory variants may use W1
     rows = []
     for uid, g in w.groupby("unit"):
-        f, e = g["w2_flux"].to_numpy(), g["w2_flux_err"].to_numpy()
+        f, e = g[f"{band}_flux"].to_numpy(), g[f"{band}_flux_err"].to_numpy()
         ok = np.isfinite(f) & np.isfinite(e) & (e > 0)
         f, e = f[ok], e[ok]
         if len(f) == 0:
@@ -65,9 +66,11 @@ def units_from_tables(wise_clean: pd.DataFrame, ztf_clean_nights: pd.DataFrame, 
 
 def optical_feature(nights: pd.DataFrame, t_start: float, d: dict):
     """Median relative r flux over the nights in [t_start - window, t_start); each object id is
-    referenced to the median of its own earlier nights. Returns (x or nan, n_window_nights, n_ref)."""
+    referenced to the median of its own earlier nights. Returns (x or nan, n_window_nights, n_ref).
+    Exploratory variants may shift the window back by ``optical_lag_days`` (default 0)."""
     if nights is None or len(nights) == 0:
         return np.nan, 0, 0
+    t_start = t_start - float(d.get("optical_lag_days", 0.0))
     past = nights[nights["t"] < t_start]
     rel, n_ref = [], 0
     for oid, g in past.groupby("oid"):
@@ -230,8 +233,9 @@ def run(units: pd.DataFrame, p: dict, label: str = "") -> dict:
     if not feas["ok"]:
         return {"label": label, "status": "insufficient data", "feasibility": feas, "forecasts": []}
     rows = []
+    k = dz.get("train_window_units")                    # exploratory memory variant; None = expanding
     for i in range(n_train, len(use)):
-        train, row = use.iloc[:i], use.iloc[i]
+        train, row = use.iloc[max(0, i - k) if k else 0:i], use.iloc[i]
         fc = forecast_one(train, row, p)
         rows.append({"unit": int(row["unit"]), "t_start": float(row["t_start"]), "t": float(row["t"]),
                      "season": int(row["season"]), "y": float(row["y"]), "err": float(row["err"]), "x": float(row["x"]),

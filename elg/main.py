@@ -21,7 +21,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import analysis, archive, audit, config, controls, db, evidence, experiment, information_jobs, jobs, protocol, sky, targets  # register job types
+from . import analysis, archive, audit, config, controls, db, evidence, experiment, exploratory_jobs, information_jobs, jobs, protocol, sky, targets  # register job types
 
 
 @asynccontextmanager
@@ -359,6 +359,23 @@ def information_detail(code: str):
     t = _code(code)
     r = information_jobs.load(t["code"])
     return r or {"code": t["code"], "status": "not run"}
+
+
+@app.get("/api/exploratory")
+def exploratory_summary():
+    s = exploratory_jobs.summary()
+    try:
+        sha = protocol.active("exploratory")[0]
+    except RuntimeError:
+        sha = None
+    return {**s, "exploratory_protocol": {"sha": protocol.sha_of(protocol.current_text("exploratory")), "frozen_sha": sha,
+                                          "state": protocol.state("exploratory"), "text": protocol.current_text("exploratory")}}
+
+
+@app.get("/api/exploratory/{code}")
+def exploratory_detail(code: str):
+    t = _code(code)
+    return exploratory_jobs.load(t["code"]) or {"code": t["code"], "status": "not run"}
 
 
 @app.get("/api/sky")

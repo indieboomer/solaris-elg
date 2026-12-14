@@ -188,3 +188,32 @@ the development volume (the server run follows). All null and recovery series ar
 - **Consequence for the primary test.** The confirmatory 0.2.0 record is not changed. Its optical
   feature is a median of ≥ 3 nights, so a single exposure has little leverage; a PSF-screened
   variant will be run as an exploratory analysis in 0.4.0.
+
+### Server run of 0.3.0 (2026-12-14)
+
+Secondary protocol `d69de89ad3e5` frozen on the server, job 3. ELG-4 as on the development
+volume; ELG-1 (30/31 r/g nights) and ELG-5 (14/0) have too few ZTF nights (N/A), their WISE
+ordinal metrics are computed. 27 tests, none at q ≤ 0.05.
+
+## Version 0.4.0 — exploratory variants, memory, dips (development volume, 2026-12-14)
+
+### R-E9 ELG-4: one simultaneous brightening, not a repeatable optical → IR relation
+
+- **Variants.** 19 of 33 variants are feasible (lags of 90–180 d and the g band with a 30-d window
+  lose optical coverage). Every W2 variant has Δ ≤ 0 (−0.44 … −0.01). The PSF-screened primary
+  variant gives the same Δ (−0.120) as the confirmatory test: the one bad exposure did not enter it.
+- **W1 variants** with no lag have Δ ≈ +0.9 … +1.2 nats (p 0.01–0.02 against their red-noise
+  nulls), but with standard errors of ±1.1 … ±1.3. The whole effect is **one unit** (January
+  2024): the optical was at its brightest (+25 % in r), W1 was 5 % above its level and M0 missed
+  it by 4σ; that unit alone contributes +6.4 nats. Without the 2024 season Δ is −0.28. In W2 the
+  same unit rose by 3 % but M1 predicted a fall. After BH FDR (19 tests) the smallest q is 0.063.
+- **Memory.** The long W2 history forecasts better than the last 4 units (+1.5 ± 1.8 nats per
+  unit, 5 units): descriptive, uncertain.
+- **Dips.** r: no event (null mean 0.21). g: 3 events of about 10 % depth on 2 nights each
+  (null mean 0.25, p = 0.015, q = 0.071); falls of 3–20 d, recoveries of 1–6 d (recovery faster
+  than the fall, not the dust-like pattern); 2 of 3 coincide with r nights below −2σ, the third
+  has no simultaneous r night.
+- **Reading.** Nothing passes the FDR. The one notable episode is a joint brightening of the
+  optical and the near-infrared in early 2024, the kind of change a photospheric (activity)
+  episode or a calibration step would give; one event cannot separate them. Nothing here bears
+  on life or technology.

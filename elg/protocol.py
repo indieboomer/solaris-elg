@@ -20,8 +20,9 @@ from . import archive, config
 SOURCE = config.APP_DIR / "protocol.yaml"
 # The secondary (exploratory) protocol of the information layer has its own file, SHA and
 # freeze state; it never changes the primary (confirmatory) record.
-SOURCES = {"primary": SOURCE, "secondary": config.APP_DIR / "secondary.yaml"}
-STATE_FILES = {"primary": "state.json", "secondary": "state-secondary.json"}
+SOURCES = {"primary": SOURCE, "secondary": config.APP_DIR / "secondary.yaml",
+           "exploratory": config.APP_DIR / "exploratory.yaml"}
+STATE_FILES = {"primary": "state.json", "secondary": "state-secondary.json", "exploratory": "state-exploratory.json"}
 
 
 def root() -> Path:
