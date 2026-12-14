@@ -78,3 +78,20 @@ export work.
   - The trial stack and volume were removed afterwards. No existing service was stopped.
 - **Not done:** an import in the Portainer UI itself. Portainer is not reachable from this
   session, so only the Docker equivalent above was verified.
+
+**Deployment to Portainer (2026-12-14)**
+- Target: Portainer CE 2.33.7 at 192.168.10.19:9000, environment 3 "local" (Docker 29.3.0,
+  x86_64, 4 CPUs, 7.6 GB RAM).
+- Through the Portainer API:
+  - loaded `solaris-elg-0.1.0.tar`; image ID on the host is the config digest
+    `7862a566…`, the same image;
+  - created stack 16 `solaris-elg` from `dist/docker-compose.portainer.yml` (ELG_PORT 8091,
+    2 workers, 2 CPUs, 2 GB).
+- Result:
+  - container `healthy`, `restart: unless-stopped`, network `solaris-elg-net`, volume
+    `solaris-elg-data`;
+  - UI and `/vendor/plotly.min.js` served; empty state shown;
+  - SOLARIS on 8090 unaffected.
+- No data downloaded yet (Run Quick not pressed).
+- Future releases: `scripts/deploy_portainer.sh <version>` (token read from
+  `~/.portainer-elg.env`, never stored in the repository).
