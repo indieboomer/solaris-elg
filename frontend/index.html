@@ -90,12 +90,34 @@
   <section class="view page" id="view-controls">
     <div class="panel hero">
       <div class="eyebrow">Controls &amp; Models</div>
-      <h2>Not yet computed</h2>
-      <p class="muted small">Version 0.1.0 provides data, visits and coverage. The frozen protocol, the M0/M1 forecasts, matched
-        control stars, natural-process simulations and the power analysis arrive in 0.2.0 and 1.0.0. Every panel below is
-        N/A for a stated reason rather than filled with placeholders.</p>
+      <h2 id="ctl-title">Primary test</h2>
+      <p class="muted small">Does ZTF r history improve the out-of-sample forecast of NEOWISE W2 beyond the W2 history alone?
+        Δ = mean log-predictive gain of M1 (M0 + optical term) over M0, in nats per forecast unit. Simulated series are
+        <b>synthetic</b> and fix the detection threshold and power before any target result. Δ measures predictive
+        information only; it does not identify a cause and says nothing about life or technology.</p>
+      <div id="ctl-protocol" class="small"></div>
     </div>
-    <div class="cards" id="ctl-cards"></div>
+    <div class="panel"><h4>Targets (Holm over 3 primary tests)</h4><div class="scroll"><table class="table" id="ctl-summary"></table></div></div>
+    <div class="row gap" style="margin:.6rem 0"><span class="small muted">Target</span><select id="ctl-target"></select></div>
+    <div id="ctl-na" class="panel hidden"></div>
+    <div id="ctl-body">
+      <div class="grid2">
+        <div class="panel"><h4>Forecasts per unit (W2, mJy)</h4><div id="ctl-fc" class="plot"></div></div>
+        <div class="panel"><h4>Contribution to Δ per unit (nats)</h4><div id="ctl-contrib" class="plot"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h4>Null distributions in the real sampling (synthetic)</h4><div id="ctl-null" class="plot"></div>
+          <div class="tiny muted" id="ctl-null-note"></div></div>
+        <div class="panel"><h4>Power vs explained fraction and lag (synthetic positive control)</h4><div id="ctl-power" class="plot"></div>
+          <div class="tiny muted" id="ctl-power-note"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h4>Matched controls: Δ distribution</h4><div id="ctl-dist" class="plot"></div><div class="tiny muted" id="ctl-dist-note"></div></div>
+        <div class="panel"><h4>Feature balance (target vs controls)</h4><div class="scroll"><table class="table" id="ctl-balance"></table></div>
+          <h4>Influence</h4><div class="scroll"><table class="table" id="ctl-influence"></table></div></div>
+      </div>
+      <div class="panel"><h4>Lost controls (with reasons)</h4><div class="scroll" style="max-height:220px"><table class="table" id="ctl-lost"></table></div></div>
+    </div>
   </section>
 
   <!-- EXPERIMENT CENTER --------------------------------------------------------------->
@@ -151,5 +173,6 @@
 <script src="js/object.js"></script>
 <script src="js/center.js"></script>
 <script src="js/evidence.js"></script>
+<script src="js/controls.js"></script>
 </body>
 </html>

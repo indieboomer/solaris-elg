@@ -95,3 +95,40 @@ export work.
 - No data downloaded yet (Run Quick not pressed).
 - Future releases: `scripts/deploy_portainer.sh <version>` (token read from
   `~/.portainer-elg.env`, never stored in the repository).
+
+## 2026-12-14 — version 0.2.0
+
+**Before any target forecast**
+- `protocol.yaml` was written. The forecast unit (NEOWISE pass, visits sharing the 30-day
+  optical window merged) was decided on window geometry only (R-E3, R-E4).
+- Simulation and forecast run times were measured on fully synthetic series (0.4 s per
+  realization).
+- The server's 0.1.0 Quick run (job 1, `ingest`) had finished before this work started.
+
+**Dev run** (volume `elg-dev-data`, ELG-4 only)
+1. `ingest` ELG-4.
+2. `analysis`: freeze → 1782 synthetic realizations → forecast → controls.
+   - Protocol `9811228f07d5` was frozen as confirmatory.
+   - The first ELG-4 forecast (the unblinding) was recorded in `state.json`.
+3. **Controls, first attempt:** one NEOWISE TAP query per star took about 2.3 min per star
+   (3 h for 75). The job was cancelled.
+   - IRSA TAP accepts uploaded position tables when the VOTable has unique column names and
+     the query uses `AS` aliases.
+   - Batch queries of 25 positions replaced the per-star NEOWISE queries.
+   - Rerun: 16 min, of which ZTF took most.
+4. **Result:** only 1 of 50 controls passed the frozen amplitude rule (R-E7).
+5. **Changes after unblinding:**
+   - the verdict now names the threshold, power and control state separately;
+   - the Δ of excluded candidates is shown as descriptive only;
+   - the axis labels of the power plot were fixed.
+   - None of these changes a model, rule or threshold.
+
+**Tests:** 30 tests pass (9 new; synthetic fixtures only). They cover:
+- the protocol order;
+- the past-only optical feature;
+- the merging of passes;
+- the leakage check;
+- the positive control against red noise;
+- every scenario running;
+- Holm;
+- the TAP upload encoding.

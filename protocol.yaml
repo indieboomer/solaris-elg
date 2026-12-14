@@ -1,0 +1,89 @@
+# SOLARIS-ELG analysis protocol. Frozen (SHA-256 recorded) before any target forecast is
+# computed. Any change after the first target forecast ("unblinding") makes every later run
+# an exploratory analysis with its own run id; the confirmatory protocol is never edited.
+protocol_version: "0.2.0"
+written: "2026-12-14"
+
+decisions_before_unblinding:
+  # Taken on window geometry and coverage only (RESULTS R-E3, R-E4); no flux value was used.
+  - "Forecast unit = NEOWISE pass: visits (gap > 1 d) whose start lies less than the optical window
+     (30 d) after the end of the previous visit share optical nights and are merged into one unit."
+  - "Only NEOWISE units are forecast; AllWISE (2010-2011) epochs predate ZTF and are not used."
+  - "M0 and M1 are trained on the same usable units (units with the optical feature)."
+
+data:
+  ir_band: W2
+  ir_instrument: NEOWISE
+  visit_gap_days: 1.0
+  merge_units_closer_than_days: 30.0
+  unit_flux: inverse-variance mean of the W2 exposures; error = max(formal, scatter / sqrt(n))
+  optical_band: r
+  optical_window_days: 30.0
+  optical_min_nights: 3
+  optical_reference: "per ZTF object id, median nightly flux of all earlier nights (past only)"
+  optical_min_reference_nights: 5
+  optical_feature: "median over the window nights of (night flux / reference - 1), object ids pooled"
+  band_substitution_in_primary_test: false
+
+design:
+  min_train_units: 6
+  min_test_units: 4
+  min_test_seasons: 2
+  window: expanding
+  short_series_train_units: 8      # below this only the constant model is used
+
+models:
+  standardisation: "y and x standardised with training-set mean and standard deviation only"
+  families: [constant, trend, ou]   # Gaussian-process forms with measurement errors
+  mean_prior_sd: 3.0                # standardised units
+  trend_prior_sd_per_year: 1.0
+  beta_prior_sd: 1.0                # ridge prior of the optical coefficient (standardised)
+  ou_tau_bounds_days: [30.0, 3000.0]
+  selection: "AICc weights on the training units, computed for M0; M1 uses the same weights"
+  m1: "M0 of the same family plus one optical term"
+
+result:
+  delta: "mean over test units of log p(W2 | M1) - log p(W2 | M0), nats per unit"
+  also: [mae_difference, per_unit_contribution, leave_one_unit_out, leave_one_season_out]
+  causal_interpretation: false
+
+simulation:
+  m_quick: 99
+  m_standard: 999
+  sampling: "real unit times, errors and ZTF r nights of each target"
+  marginal_parameters: "optical and W2 variance taken from each series alone (never the joint)"
+  optical_ou_tau_days: 60.0
+  ir_ou_tau_days: 300.0
+  reference_null: red_noise           # its 95th percentile of delta is the detection threshold
+  scenarios: [measurement_noise, red_noise, common_trend, spots, dust_occultation, neighbour_blend]
+  positive_control:
+    explained_fraction: [0.25, 0.5, 0.75, 0.9]
+    lag_days: [0, 30, 90]
+  minimal_effect_of_interest: {explained_fraction: 0.5, lag_days: 0}
+  power_threshold: 0.8
+  dust_ir_to_optical_depth_ratio: 0.1
+  spot_ir_to_optical_amplitude_ratio: 0.3
+  rotation_period_days: 1.0
+
+controls:
+  n: {quick: 50, standard: 1000, extended: 5000}
+  candidate_factor: 1.5             # candidates downloaded per wanted control
+  seed: 20261214
+  pool: "Gaia DR3 within field_radius_deg of the target, excluding targets and sources within 5 arcsec of them"
+  field_radius_deg: 5.0
+  match:
+    g_mag_tolerance: 0.75
+    bp_rp_tolerance: 0.25
+    min_parallax_over_target: 0.33  # parallax >= 0.33 x target parallax (similar luminosity class)
+    max_ruwe: 1.4
+    require_feasible_test: true
+    optical_amplitude_ratio_max: 3.0   # training-period robust sd ratio, either direction
+  calibration_split: "none: no parameter is calibrated on controls in 0.2.0; all controls are evaluation controls"
+  p_value: "(1 + #controls with delta >= target delta) / (1 + #controls)"
+  exchangeable_if: "target inside the 5-95 % range of the controls for every matched feature"
+
+inference:
+  alpha: 0.05
+  multiplicity: holm
+  n_primary_tests: 3                # ELG-1, ELG-4, ELG-5; a missing test keeps its slot with p = 1
+  retrospective: true               # targets were selected with access to the same archives

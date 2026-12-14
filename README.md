@@ -22,19 +22,20 @@ Searching for information anomalies in potential technosignature candidates.
 
 ## Status
 
-**Version 0.1.0** — own repository, stack, volume and job queue; audit of the hypothesis
-source; Gaia, ZTF, NEOWISE and AllWISE ingestion; light curves with real points and the WISE
-visit table. The forecast test (M0/M1) arrives in 0.2.0. See [PLAN.md](PLAN.md),
+**Version 0.2.0** — frozen `protocol.yaml`; M0/M1 out-of-sample W2 forecasts with a leakage
+check; synthetic simulations (natural scenarios, positive control, power) in each target's
+real sampling; matched Quick controls; Holm. Run it from **Controls & Models → Run analysis**
+after the download. 0.1.0 brought the repository, stack, audit, ingestion and Object Lab. See [PLAN.md](PLAN.md),
 [RESULTS.md](RESULTS.md) and [SCIENCE.md](SCIENCE.md).
 
 ## Run
 
 | | |
 |---|---|
-| Portainer | import `dist/solaris-elg-0.1.0.tar`, add the stack from `dist/docker-compose.portainer.yml`; details in [docs/PORTAINER.md](docs/PORTAINER.md) |
+| Portainer | import `dist/solaris-elg-0.2.0.tar`, add the stack from `dist/docker-compose.portainer.yml`; details in [docs/PORTAINER.md](docs/PORTAINER.md) |
 | Development | `docker compose up -d --build` → http://localhost:8091 |
-| Tests | `docker run --rm --entrypoint python solaris-elg:0.1.0 -m pytest -q tests` |
-| Release | `scripts/build_release.sh 0.1.0` (build, tests, compose validation, `docker save`, SHA256SUMS) |
+| Tests | `docker run --rm --entrypoint python solaris-elg:0.2.0 -m pytest -q tests` |
+| Release | `scripts/build_release.sh 0.2.0` (build, tests, compose validation, `docker save`, SHA256SUMS) |
 
 Defaults: host port **8091** (`ELG_PORT`), volume **`solaris-elg-data`** at `/data`, network
 **`solaris-elg-net`**. It runs on a host without SOLARIS and next to it (SOLARIS uses 8090).

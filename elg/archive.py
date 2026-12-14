@@ -42,11 +42,16 @@ def _ssl_context():
 
 def http(url: str, data: dict | None = None, timeout: float = 300, tries: int = 4,
          wait: float = 3.0) -> bytes:
-    body = urllib.parse.urlencode(data).encode() if data else None
+    headers = {"User-Agent": USER_AGENT}
+    if data and "__files__" in data:   # TAP upload: multipart/form-data with VOTable files
+        body, ctype = _multipart(data)
+        headers["Content-Type"] = ctype
+    else:
+        body = urllib.parse.urlencode(data).encode() if data else None
     last = None
     for attempt in range(tries):
         try:
-            req = urllib.request.Request(url, data=body, headers={"User-Agent": USER_AGENT})
+            req = urllib.request.Request(url, data=body, headers=headers)
             with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context()) as r:
                 raw = r.read()
             head = raw[:400].lstrip().lower()
@@ -71,6 +76,19 @@ def http(url: str, data: dict | None = None, timeout: float = 300, tries: int = 
         if attempt < tries - 1:
             time.sleep(min(wait * 2 ** attempt, 60))
     raise ArchiveError(f"request failed after {tries} attempts: {url} ({last})")
+
+
+def _multipart(data: dict) -> tuple[bytes, str]:
+    b = "elg" + hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:24]
+    crlf = "\r\n"
+    out = b""
+    for k, v in data.items():
+        if k != "__files__":
+            out += (f"--{b}{crlf}Content-Disposition: form-data; name=\"{k}\"{crlf}{crlf}{v}{crlf}").encode()
+    for name, text in data["__files__"].items():
+        out += (f"--{b}{crlf}Content-Disposition: form-data; name=\"{name}\"; filename=\"{name}.xml\"{crlf}"
+                f"Content-Type: application/x-votable+xml{crlf}{crlf}").encode() + text.encode() + crlf.encode()
+    return out + f"--{b}--{crlf}".encode(), f"multipart/form-data; boundary={b}"
 
 
 def request_key(url: str, data: dict | None) -> str:

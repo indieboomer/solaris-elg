@@ -55,16 +55,4 @@ S.views.overview = {
   show: overviewShow,
 };
 
-S.views.controls = {
-  show() {
-    const items = [
-      ["Control distribution", "N/A — matched controls (Quick 50 / Standard 1000 / Extended 5000 per target) are selected in 0.2.0 / 1.0.0."],
-      ["Feature balance", "N/A — needs the control selection."],
-      ["Natural scenarios", "N/A — measurement noise, red noise, common trend, spots, dust occultation and neighbour blending are simulated in the real sampling from 0.2.0."],
-      ["Power", "N/A — power vs amplitude and lag is computed before any target result (0.2.0); without power no ‘no effect’ conclusion is possible."],
-      ["Single-season influence", "N/A — leave-one-visit / leave-one-season analysis of Δ (0.2.0)."],
-    ];
-    const box = $("#ctl-cards"); box.innerHTML = "";
-    for (const [h, t] of items) box.append(el("div", { class: "panel card" }, el("h4", {}, h), el("p", { class: "small muted" }, t)));
-  },
-};
+

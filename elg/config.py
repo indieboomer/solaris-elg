@@ -8,7 +8,7 @@ import json
 import os
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 APP_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.environ.get("ELG_DATA", APP_DIR / "data"))

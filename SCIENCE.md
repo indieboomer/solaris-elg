@@ -86,23 +86,97 @@ Three levels of evidence are kept apart:
   W3/W4 values with `ph_qual = U` are upper limits. No multi-year W3/W4 curve is built from
   catalogue averages. A W2 forecast says nothing about the cool component seen in W3/W4.
 
-## 5. Primary test (0.2.0, initial values)
+## 5. Primary test (0.2.0, frozen protocol)
 
-For each NEOWISE visit *j*, the mean W2 flux is forecast from data available **before the visit
-starts**. The optical feature is the median relative ZTF r flux in the previous 30 days, from at
-least 3 distinct nights.
-- **M0:** earlier W2 visits, time gaps and instrumental covariates known in advance (constant,
-  trend, Ornstein–Uhlenbeck with measurement errors).
-- **M1:** M0 plus the regularised optical coefficient.
-- **Window:** expanding training window; at least 6 complete training visits and 4 forecasts
-  in 2 or more seasons (technical minimum; interpretability is decided by a separate power
-  test).
-- **Result Δ:** the mean over forecast visits of log p(W2 | M1) − log p(W2 | M0), in nats per
-  visit, with predictive and measurement uncertainty. The MAE difference, per-visit
-  contributions, leave-one-visit and leave-one-season are also reported.
+The protocol is `protocol.yaml`. Its SHA-256 is recorded on the data volume
+(`/data/protocol/<sha>.yaml`, `state.json`) **before** any target forecast. A target forecast
+refuses to run without a frozen protocol, and without finished simulations for the same SHA:
+power and the detection threshold therefore exist before any target result. The first frozen
+SHA is the confirmatory protocol. A later protocol becomes an *exploratory* run and never
+replaces it. Every result file records the protocol SHA, the code SHA (all `elg/*.py`) and
+the SHA of the input tables.
 
-The 0.1.0 coverage check (`feasibility` in each target's summary) applies only the coverage part
-of this rule. No flux value is used, so it cannot leak into the test.
+**Forecast unit.**
+- A unit is a NEOWISE pass. Visits split at gaps > 1 d are merged when they start less
+  than 30 d (the optical window) after the end of the previous visit, because such visits
+  would share their optical nights. This was decided on window geometry alone (RESULTS
+  R-E3, R-E4), before any flux was used.
+- Unit flux: the inverse-variance mean of the W2 exposures. Error: the larger of the formal
+  error and scatter/√n.
+- AllWISE epochs predate ZTF and are not forecast.
+
+**Optical feature x (past only).**
+- Window: the median relative ZTF r flux over the nights in the 30 d before the unit starts.
+  At least 3 nights are required.
+- Each ZTF object id (field/CCD) is referenced to the median of its own **earlier** nights,
+  with at least 5 nights. This is the offset model between object ids: no absolute fluxes
+  are mixed, and no band substitution is made.
+
+**Models** (Gaussian processes with measurement errors; y and x standardised on the training
+set only).
+- *constant*: μ + white noise.
+- *trend*: μ + γt + white noise.
+- *OU*: μ + Ornstein–Uhlenbeck(σ, τ ∈ 30–3000 d) + white noise.
+- Linear terms carry Gaussian priors (μ: sd 3; γ: sd 1 per year; β: sd 1) and are
+  integrated analytically, so β is a ridge-regularised optical coefficient.
+- Hyper-parameters: maximum marginal likelihood on the training units.
+- Family weights: AICc on M0. M1 = the same families and weights plus β·x, so M1 differs
+  from M0 only by the optical term. With fewer than 8 training units, only *constant* is
+  used.
+
+**Design.**
+- Expanding window: unit *j* is forecast from all earlier usable units.
+- At least 6 training units and ≥ 4 forecasts in ≥ 2 seasons. Otherwise the status is
+  "insufficient data", and the target keeps p = 1 in the Holm correction.
+
+**Result.**
+- Δ = mean over forecast units of log p(W2 | M1) − log p(W2 | M0) (nats per unit, densities
+  in mJy).
+- Also reported: the MAE difference, the per-unit contribution, leave-one-unit and
+  leave-one-season Δ.
+- Δ measures predictive information only. It is not a causal statement.
+
+**Leakage check (on every target run).** All W2 fluxes and optical features after a cut-off
+are replaced by random values. The forecasts, family weights and every fitted
+hyper-parameter of the units before the cut-off must stay bit-identical.
+
+**Simulations** (synthetic, in the real sampling).
+- The target's unit times, unit errors and ZTF r nights/errors/object ids are kept; only
+  the fluxes are drawn.
+- Amplitudes come from each series separately (noise variance removed), never from their
+  joint behaviour.
+- Scenarios:
+  - measurement noise;
+  - red noise (independent OU: optical τ = 60 d, IR τ = 300 d);
+  - common trend;
+  - 1-day spots (IR/optical amplitude 0.3);
+  - dust occultation (≈ 2 dips per year, 20–60 d, IR/optical depth 0.1);
+  - neighbour blend (a shared OU component in both bands).
+- Positive control: W2 contains a fraction f ∈ {0.25, 0.5, 0.75, 0.9} of its variance from
+  the optical latent process, at an IR lag of 0, 30 or 90 d.
+- M = 99 per configuration (Quick). The detection threshold is the 95th percentile of Δ
+  under red noise. Power is the share of positive-control realizations above it.
+- Minimal effect of interest: f = 0.5 at lag 0. Required power: 0.8. Below that, a null
+  result cannot exclude the effect.
+
+**Controls** (Quick: 50 per target, seed 20261214).
+- Pool: Gaia DR3 within 5° of the target with |ΔG| ≤ 0.75, |Δ(BP−RP)| ≤ 0.25,
+  parallax ≥ 0.33 × the target's, RUWE < 1.4. The targets themselves are excluded.
+- Candidates are ranked by their distance to the target in (G, BP−RP, log parallax), with
+  ties broken by a seeded permutation. The best 1.5 n are downloaded.
+- A control is kept if:
+  - it is not crowded (no Gaia source within 6″ and < 4 mag fainter);
+  - the primary test is feasible;
+  - its training-period optical amplitude is within a factor of 3 of the target's.
+- Every lost candidate is listed with its reason, and the sample is never topped up at
+  random.
+- p = (1 + #controls with Δ ≥ target Δ)/(1 + n). No parameter is calibrated on the
+  controls.
+- A balance table checks the target against the controls' 5–95 % range (G, BP−RP,
+  parallax, optical amplitude, W2 S/N, distance on the sky).
+
+**Multiplicity.** Holm over the three primary tests (ELG-1, ELG-4, ELG-5). All targets are
+retrospective: they were selected from the same archives.
 
 ## 6. Independence
 
@@ -145,5 +219,21 @@ uwzględnienie znanych procesów naturalnych?
   formie jest niewykonalny. Status: „niewystarczające dane”. Zamiana pasma nie jest dozwolona.
 - **Niezależność:** wszystkie wyniki są retrospektywne, bo autor wybierał cele, mając dostęp
   do tych samych danych.
-- **Ograniczenie:** żadna prognoza nie została jeszcze policzona. Protokół zostanie
-  zamrożony w wersji 0.2.0, zanim jakakolwiek prognoza celu zostanie obliczona.
+- **Ograniczenie (0.1.0):** żadna prognoza nie była jeszcze policzona.
+
+**Wersja 0.2.0.**
+- **Protokół:** zamrożony (SHA zapisane na wolumenie) przed pierwszą prognozą celu.
+- **Symulacje:** policzone w rzeczywistym próbkowaniu przed wynikiem celu.
+- **ELG-4, wynik:** Δ = −0,12 ± 0,15 nat na jednostkę. Historia ZTF r nie poprawia, a raczej
+  pogarsza prognozę W2.
+- **ELG-4, moc:** test ma tylko 5 prognoz, więc jego moc przy zamrożonym minimalnym efekcie
+  (50 % wariancji W2, bez opóźnienia) wynosi 0,33. Brak efektu nie wyklucza zatem efektu
+  umiarkowanego.
+- **Procesy naturalne:** wartość Δ ELG-4 leży między 23. a 35. percentylem rozkładów dla
+  wszystkich scenariuszy naturalnych. Najwięcej fałszywych alarmów daje blend z sąsiadem (18 %).
+- **Kontrole:** z dopasowanych gwiazd zachowano tylko 1 z 50. ELG-4 ma 3–6 razy większą
+  zmienność optyczną niż gwiazdy o tej samej jasności, barwie i odległości, więc kontrole nie
+  są wymienne z celem.
+- **ELG-1 i ELG-5:** test nadal niewykonalny.
+- **Wniosek:** żaden wynik nie wskazuje dodatkowej informacji predykcyjnej. Nic tu nie dotyczy
+  życia ani technologii.

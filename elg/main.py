@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import os
 import shutil
 import time
@@ -20,7 +21,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import archive, audit, config, db, evidence, experiment, jobs, targets  # experiment registers job types
+from . import analysis, archive, audit, config, controls, db, evidence, experiment, jobs, protocol, targets  # register job types
 
 
 @asynccontextmanager
@@ -298,6 +299,44 @@ async def import_file(code: str, source: str, request: Request, release: str = "
                                                "imported": True})
     db.log(f"{t['code']} {source}: imported {len(df)} rows from a file ({sha[:12]})")
     return {"ok": True, "sha256": sha, "n_rows": int(len(df))}
+
+
+@app.get("/api/protocol")
+def protocol_info():
+    text = protocol.current_text()
+    sha = protocol.sha_of(text)
+    st = protocol.state()
+    return {"sha": sha, "text": text, "frozen": any(f["sha"] == sha for f in st["frozen"]),
+            "confirmatory": sha == st["confirmatory_sha"] if st["confirmatory_sha"] else None, "state": st,
+            "code_sha": protocol.code_sha()}
+
+
+@app.get("/api/analysis")
+def analysis_summary():
+    return analysis.build_summary()
+
+
+@app.get("/api/analysis/{code}")
+def analysis_detail(code: str):
+    if code not in targets.TARGETS:
+        raise HTTPException(404, "unknown target")
+    try:
+        sha, p, kind = protocol.active()
+    except RuntimeError as exc:
+        return {"code": code, "status": str(exc)}
+    d = analysis.adir(code, sha)
+    sim = experiment._read_json(d / "simulations.json")
+    fc = experiment._read_json(d / "forecast.json")
+    ctl = controls.load(code, sha)
+    rows = []
+    jl = d / "simulations.jsonl"
+    if jl.exists():
+        for line in jl.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                rows.append([r["scenario"], r["f"], r["lag"], r["delta"]])
+    return {"code": code, "protocol_sha": sha, "protocol_kind": kind, "simulations": sim, "forecast": fc,
+            "controls": ctl, "sim_rows": rows, "sim_rows_columns": ["scenario", "f", "lag", "delta"]}
 
 
 @app.get("/api/docs/{name}", response_class=PlainTextResponse)

@@ -136,6 +136,24 @@ def _cone(ra, dec, radius_arcsec):
     return f"CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra:.7f},{dec:.7f},{radius_arcsec / 3600:.7f}))=1"
 
 
+def neowise_batch(label: str, positions: list[tuple[int, float, float]], radius_arcsec: float, refresh=False):
+    """NEOWISE single exposures around many positions in one TAP query (uploaded VOTable).
+    Returns rows with ``cntr_u`` = the caller's integer id of the position."""
+    rows = "".join(f"<TR><TD>{i}</TD><TD>{a:.8f}</TD><TD>{d:.8f}</TD></TR>" for i, a, d in positions)
+    vot = ('<?xml version="1.0"?><VOTABLE version="1.3" xmlns="http://www.ivoa.net/xml/VOTable/v1.3"><RESOURCE>'
+           '<TABLE name="elgpos"><FIELD name="cntr_u" datatype="int"/><FIELD name="ra_u" datatype="double" unit="deg"/>'
+           '<FIELD name="dec_u" datatype="double" unit="deg"/><DATA><TABLEDATA>' + rows +
+           "</TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>")
+    cols = ", ".join("n." + c.strip() for c in NEOWISE_COLS.split(","))
+    q = (f"SELECT u.cntr_u, {cols} FROM TAP_UPLOAD.elgpos AS u, neowiser_p1bs_psd AS n WHERE "
+         f"CONTAINS(POINT('ICRS',n.ra,n.dec),CIRCLE('ICRS',u.ra_u,u.dec_u,{radius_arcsec / 3600:.7f}))=1")
+    data = {"QUERY": q, "FORMAT": "csv", "LANG": "ADQL", "REQUEST": "doQuery", "UPLOAD": "elgpos,param:elgpos",
+            "__files__": {"elgpos": vot}}
+    e = archive.fetch("neowise", IRSA_TAP, data, target=label, release="NEOWISE-R single exposures (batch)",
+                      count=archive.csv_rows, refresh=refresh, timeout=1800)
+    return _read(e), e
+
+
 def neowise(target: str, ra, dec, radius_arcsec, refresh=False):
     return tap("neowise", IRSA_TAP, f"SELECT {NEOWISE_COLS} FROM neowiser_p1bs_psd WHERE {_cone(ra, dec, radius_arcsec)}",
                target, release="NEOWISE-R single exposure (L1b) source table", refresh=refresh)

@@ -86,10 +86,26 @@ function showVisit(i) {
       el("tr", {}, el("td", {}, "W2 reduced χ² within visit"), el("td", {}, fmt(v.w2_chi2r, 2))),
       el("tr", {}, el("td", {}, "Optical cut-off (visit start)"), el("td", {}, tToISO(v.t_start))),
       el("tr", {}, el("td", {}, "ZTF r nights in the 30 d before"), el("td", {}, `${nights.length} ${nights.length >= 3 ? "(≥ 3: usable)" : "(< 3: visit would be rejected)"}`)),
-      el("tr", {}, el("td", {}, "Forecast M0 / M1"), el("td", {}, "N/A — forecasts are produced by the frozen protocol in 0.2.0")),
-      el("tr", {}, el("td", {}, "Contribution to Δ"), el("td", {}, "N/A"))),
+      ...forecastRows(v)),
     el("div", { class: "tiny muted" }, nights.length ? "ZTF r nights in the window (exposures): " +
       nights.map((n) => `${tToISO(n.t)} (${n.n})`).join(", ") : "No ZTF r night in the 30 d window."));
+}
+
+function forecastRows(v) {
+  const fc = OL.analysis && OL.analysis.forecast;
+  const row = (a, b) => el("tr", {}, el("td", {}, a), el("td", {}, b));
+  if (v.instrument !== "NEOWISE") return [row("Forecast M0 / M1", "not forecast (AllWISE predates ZTF)")];
+  if (!fc) return [row("Forecast M0 / M1", "N/A — the analysis has not been run (Controls & Models)")];
+  const u = (fc.units || []).find((x) => v.t_start >= x.t_start - 1e-6 && v.t_start <= x.t_end + 1e-6);
+  if (!u) return [row("Forecast M0 / M1", "N/A — visit not in a forecast unit")];
+  const f = (fc.forecasts || []).find((x) => x.unit === u.unit);
+  const head = row("Forecast unit", `${u.unit} (${u.n_visits} visit(s) merged into one pass, ${u.n_exp} exposures) · W2 ${fmt(u.y, 3)} ± ${fmt(u.err, 3)} mJy · optical feature ${u.x == null ? "none" : fmt(u.x, 4)}`);
+  if (fc.status !== "computed") return [head, row("Forecast M0 / M1", `N/A — ${fc.status}`)];
+  if (!f) return [head, row("Forecast M0 / M1", Number.isFinite(u.x) ? "training unit (not forecast)" : "not usable: < 3 ZTF r nights before the unit")];
+  return [head,
+    row("Forecast M0 (IR only)", `${fmt(f.m0_mean, 3)} ± ${fmt(f.m0_sd, 3)} mJy · log p ${fmt(f.m0_logp, 3)}`),
+    row("Forecast M1 (+ ZTF r)", `${fmt(f.m1_mean, 3)} ± ${fmt(f.m1_sd, 3)} mJy · log p ${fmt(f.m1_logp, 3)}`),
+    row("Contribution to Δ", `${fmt(f.delta, 3)} nats (trained on ${f.n_train} earlier units; cut-off ${tToISO(f.cutoff)})`)];
 }
 
 function drawSED() {
@@ -154,6 +170,7 @@ async function olLoad() {
   $("#ol-body").classList.toggle("hidden", !OL.detail.has_data);
   if (!OL.detail.has_data) return;
   OL.lc = await api(`/api/objects/${OL.code}/lightcurve?version=${OL.version}`);
+  try { OL.analysis = await api(`/api/analysis/${OL.code}`); } catch (e) { OL.analysis = null; }
   $("#ol-timeinfo").textContent = `· t: ${OL.lc.time} · ${OL.version}`;
   drawLC(); drawSED(); drawTables();
 }
