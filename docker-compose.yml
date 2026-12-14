@@ -1,0 +1,27 @@
+# Development: build from source (docker compose up -d --build). For Portainer use docker-compose.portainer.yml.
+services:
+  solaris-elg:
+    build:
+      context: .
+      args:
+        ELG_VERSION: dev
+    image: solaris-elg:dev
+    container_name: solaris-elg-dev
+    restart: unless-stopped
+    ports:
+      - "${ELG_PORT:-8091}:8000"
+    environment:
+      ELG_MAX_WORKERS: ${ELG_MAX_WORKERS:-2}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - solaris-elg-data:/data
+    networks:
+      - solaris-elg
+
+volumes:
+  solaris-elg-data:
+    name: solaris-elg-data
+
+networks:
+  solaris-elg:
+    name: solaris-elg-net

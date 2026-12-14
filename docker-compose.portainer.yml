@@ -1,0 +1,27 @@
+# Portainer stack "solaris-elg" (Docker Standalone) for the image imported from dist/solaris-elg-0.1.0.tar
+# (Images -> Import). No build, no code bind mounts, the image is never pulled from a registry.
+services:
+  solaris-elg:
+    image: solaris-elg:0.1.0
+    pull_policy: never
+    container_name: solaris-elg
+    restart: unless-stopped
+    ports:
+      - "${ELG_PORT:-8091}:8000"
+    environment:
+      ELG_MAX_WORKERS: ${ELG_MAX_WORKERS:-2}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - solaris-elg-data:/data
+    networks:
+      - solaris-elg
+    cpus: ${ELG_CPUS:-2}
+    mem_limit: ${ELG_MEM_LIMIT:-2g}
+
+volumes:
+  solaris-elg-data:
+    name: solaris-elg-data
+
+networks:
+  solaris-elg:
+    name: solaris-elg-net

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOLARIS-ELG Observatory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%235cc8c4' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e2aa4f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/elg.css">
+<script src="vendor/plotly.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/overview" title="Verification instrument for three ELG targets">
+    <svg viewBox="0 0 32 32" class="brand-mark"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="6" class="inner"/><circle cx="16" cy="16" r="1.8" class="core"/></svg>
+    <span class="brand-name">SOLARIS-ELG</span>
+    <span class="brand-sub">Observatory</span>
+  </a>
+  <nav class="nav">
+    <a href="#/overview" data-view="overview">Overview</a>
+    <a href="#/object" data-view="object">Object Lab</a>
+    <a href="#/controls" data-view="controls">Controls &amp; Models</a>
+    <a href="#/center" data-view="center">Experiment Center</a>
+    <a href="#/evidence" data-view="evidence">Evidence &amp; Report</a>
+  </nav>
+  <div class="status" id="status"><span class="dot" id="status-dot"></span><span id="status-text">connecting…</span></div>
+</header>
+
+<main id="views">
+  <!-- OVERVIEW ---------------------------------------------------------------------->
+  <section class="view page" id="view-overview">
+    <div class="panel hero">
+      <div class="eyebrow">Research question</div>
+      <h2>Does the optical history of ELG-1, ELG-4 or ELG-5 predict their future infrared brightness better than the infrared history alone?</h2>
+      <p class="muted small">Retrospective verification with public archives (ZTF, NEOWISE/WISE, Gaia). Outcomes include
+        “insufficient data”. No probability of life or technology is assigned to any object, and there is no aggregate
+        “strangeness” score.</p>
+      <div class="audit-strip small" id="audit-strip">Hypothesis source not synced yet.</div>
+    </div>
+    <div id="empty-state" class="panel empty hidden">
+      <h3>No data on this volume yet</h3>
+      <p class="muted small">Nothing is downloaded automatically. <b>Run Quick</b> pins the author's repository, then
+        downloads Gaia, ZTF and WISE data for the three targets (estimated transfer <span id="est"></span>).
+        Example results are never shown as observations.</p>
+      <button class="btn big" id="btn-quick">RUN QUICK</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="panel withdrawn small" id="withdrawn"></div>
+  </section>
+
+  <!-- OBJECT LAB -------------------------------------------------------------------->
+  <section class="view page" id="view-object">
+    <div class="row between">
+      <div>
+        <div class="eyebrow">Object Lab</div>
+        <h2 id="ol-title">ELG-4</h2>
+        <div class="muted small" id="ol-sub"></div>
+      </div>
+      <div class="row gap">
+        <select id="ol-target"></select>
+        <div class="seg" id="ol-version"><button data-v="clean" class="on">clean</button><button data-v="raw">raw</button></div>
+        <div class="seg" id="ol-scale"><button data-v="flux" class="on">flux</button><button data-v="mag">mag</button></div>
+        <a class="btn small ghost" id="ol-csv" href="#">visits CSV</a>
+      </div>
+    </div>
+    <div id="ol-empty" class="panel empty hidden"><p>No data for this target yet. Start the ingestion in the
+      <a href="#/center">Experiment Center</a>.</p></div>
+    <div id="ol-body">
+      <div class="panel">
+        <h4>Light curves · common time axis, separate scales <span class="tiny muted" id="ol-timeinfo"></span></h4>
+        <div class="tiny muted">Shaded bands: solar conjunction (no observations possible) — seasons are separated there.
+          Faint points: single exposures; solid: ZTF nights / WISE visits. Click a WISE visit.</div>
+        <div id="ol-lc" class="plot xl"></div>
+      </div>
+      <div class="grid2">
+        <div class="panel" id="ol-visit"><h4>Visit</h4><p class="muted small">Click a W1/W2 visit in the plot or the table.</p></div>
+        <div class="panel"><h4>Spectral energy distribution (catalogue, single epoch)</h4>
+          <div class="tiny muted">Kept apart from the light curves: W1/W2 and W3/W4 measure different components; W3/W4 have no multi-year curve here. ▽ = upper limit.</div>
+          <div id="ol-sed" class="plot"></div></div>
+      </div>
+      <div class="panel"><h4>WISE visits</h4><div class="scroll"><table class="table" id="ol-visits"></table></div></div>
+      <div class="grid2">
+        <div class="panel"><h4>Identification &amp; neighbours (Gaia)</h4><div id="ol-ident"></div></div>
+        <div class="panel"><h4>Cuts (rows before / after, reason)</h4><div class="scroll"><table class="table" id="ol-cuts"></table></div></div>
+      </div>
+      <div class="panel"><h4>Archive sources</h4><div class="scroll"><table class="table" id="ol-sources"></table></div></div>
+    </div>
+  </section>
+
+  <!-- CONTROLS & MODELS --------------------------------------------------------------->
+  <section class="view page" id="view-controls">
+    <div class="panel hero">
+      <div class="eyebrow">Controls &amp; Models</div>
+      <h2>Not yet computed</h2>
+      <p class="muted small">Version 0.1.0 provides data, visits and coverage. The frozen protocol, the M0/M1 forecasts, matched
+        control stars, natural-process simulations and the power analysis arrive in 0.2.0 and 1.0.0. Every panel below is
+        N/A for a stated reason rather than filled with placeholders.</p>
+    </div>
+    <div class="cards" id="ctl-cards"></div>
+  </section>
+
+  <!-- EXPERIMENT CENTER --------------------------------------------------------------->
+  <section class="view page" id="view-center">
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2">
+      <div class="panel">
+        <h4>Run</h4>
+        <div class="small muted">Targets</div>
+        <div id="c-targets" class="row gap"></div>
+        <div class="small muted" style="margin-top:.8rem">Estimated transfer: <span id="c-est">–</span></div>
+        <div class="jt-list" id="job-types"></div>
+        <label class="small">CPU workers <input type="range" id="workers" min="1" max="8"> <span id="workers-val"></span></label>
+        <div class="tiny muted">Technical job status (below) is separate from the scientific status of each target (Overview, Evidence).</div>
+      </div>
+      <div class="panel">
+        <h4>Import a file (archive unavailable)</h4>
+        <div class="small muted">CSV export from IRSA with the archive's column names. Stored read-only with SHA-256 and a manifest entry marked “import”.</div>
+        <div class="row gap">
+          <select id="imp-target"></select>
+          <select id="imp-source"><option>ztf</option><option>neowise</option><option>allwise_mep</option><option>allwise</option></select>
+          <input type="file" id="imp-file" accept=".csv,text/csv">
+          <input id="imp-origin" placeholder="origin (URL or description)">
+          <button class="btn small" id="imp-go">import</button>
+        </div>
+        <div class="tiny" id="imp-msg"></div>
+      </div>
+    </div>
+    <div class="panel"><h4>Queue</h4>
+      <table class="table" id="jobs-table"><thead><tr><th>#</th><th>job</th><th>status</th><th>progress</th><th>CPU</th><th>started</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="panel"><h4>Research log</h4><div class="log" id="log"></div></div>
+  </section>
+
+  <!-- EVIDENCE ------------------------------------------------------------------------>
+  <section class="view page" id="view-evidence">
+    <div class="row between">
+      <div><div class="eyebrow">Evidence &amp; Report</div><h2>Author · reproduction · archive · independent data</h2></div>
+      <select id="ev-target"></select>
+    </div>
+    <div class="panel" id="ev-status"></div>
+    <div class="panel"><h4>Evidence table</h4><div class="scroll"><table class="table" id="ev-table"></table></div></div>
+    <div class="grid2">
+      <div class="panel"><h4>NEOWISE visits: author's frozen table vs re-download</h4><div id="ev-visits" class="plot"></div><div id="ev-visits-note" class="tiny muted"></div></div>
+      <div class="panel"><h4>Hypothesis source (pinned)</h4><div id="ev-audit" class="small"></div></div>
+    </div>
+    <div class="panel"><h4>Request manifest</h4><div class="scroll short"><table class="table" id="ev-manifest"></table></div></div>
+  </section>
+</main>
+
+<script src="js/app.js"></script>
+<script src="js/overview.js"></script>
+<script src="js/object.js"></script>
+<script src="js/center.js"></script>
+<script src="js/evidence.js"></script>
+</body>
+</html>
