@@ -62,3 +62,19 @@ export work.
 - restart in the middle of a job;
 - the feasibility rule;
 - status changes kept across audit syncs.
+
+**Release check (0.1.0)**
+- Build from a clean clone (`scripts/build_release.sh 0.1.0`): 20 tests passed in the image;
+  `docker compose config` valid.
+- Image: linux/amd64; the SHA-256 values are in `dist/SHA256SUMS` and `dist/IMAGE-0.1.0.txt`.
+- Trial deployment on Docker:
+  - removed the image, loaded it from the `.tar`, and started the stack from
+    `dist/docker-compose.portainer.yml` (host port overridden to 18092);
+  - `/health` OK and Docker health `healthy`;
+  - `restart: unless-stopped`, 2 CPUs and 2 GB limits, network `solaris-elg-net`, volume
+    `solaris-elg-data`;
+  - after the stack was taken down and re-created on the same volume, the settings were
+    kept.
+  - The trial stack and volume were removed afterwards. No existing service was stopped.
+- **Not done:** an import in the Portainer UI itself. Portainer is not reachable from this
+  session, so only the Docker equivalent above was verified.
