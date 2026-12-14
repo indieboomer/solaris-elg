@@ -15,6 +15,7 @@ revision `761754f646db062064da310f0b9c9c96c57d8cc5`; nothing else is shared.
 | `ingestion/kepler/lightcurves.py` (HTTP retry layer) | `elg/archive.py` | cache, SHA-256, request manifest, HTML/TAP-error detection |
 | `frontend/css/solaris.css` | `frontend/css/elg.css` | ELG additions at the end |
 | `frontend/js/app.js`, `center.js` | `frontend/js/app.js`, `center.js` | ELG views |
+| `frontend/js/sky.js` (frame conversions, Aladin loader) | `frontend/js/sky.js` | Plotly Mollweide map instead of a canvas; ELG fields |
 
 The corresponding SOLARIS tests for the job queue (pause, resume, cancel, restart) were
 re-written against this code base in `tests/test_elg.py`.

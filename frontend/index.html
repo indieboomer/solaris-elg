@@ -17,6 +17,7 @@
   </a>
   <nav class="nav">
     <a href="#/overview" data-view="overview">Overview</a>
+    <a href="#/sky" data-view="sky">Sky</a>
     <a href="#/object" data-view="object">Object Lab</a>
     <a href="#/controls" data-view="controls">Controls &amp; Models</a>
     <a href="#/center" data-view="center">Experiment Center</a>
@@ -45,6 +46,43 @@
     </div>
     <div class="cards" id="cards"></div>
     <div class="panel withdrawn small" id="withdrawn"></div>
+  </section>
+
+  <!-- SKY ----------------------------------------------------------------------------->
+  <section class="view page" id="view-sky">
+    <div class="row between">
+      <div>
+        <div class="eyebrow">Sky</div>
+        <h2>ELG-1, ELG-4 and ELG-5 on the sky</h2>
+        <div class="muted small">Real catalogue positions only; the maps are drawn locally and work offline.</div>
+      </div>
+      <div class="row gap">
+        <select id="sky-target"></select>
+        <label class="check small"><input type="checkbox" id="sky-pools" checked> controls pools</label>
+        <button class="btn small ghost" id="sky-frame">Galactic frame</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div id="sky-map" class="plot sky"></div>
+      <div class="tiny muted"><span id="sky-frame-note"></span>. Grid every 30°. Click a target to open its field.
+        NEOWISE scans along ecliptic longitude, so targets far from the ecliptic (towards the NEP) get more exposures per visit.</div>
+    </div>
+    <div class="panel"><h4>Targets</h4><div class="scroll"><table class="table" id="sky-table"></table></div>
+      <div class="tiny muted" id="sky-withdrawn"></div></div>
+    <div class="grid2">
+      <div class="panel"><h4>Field and controls pool (gnomonic, degrees)</h4><div id="sky-field" class="plot tall"></div>
+        <div class="tiny muted" id="sky-field-note"></div></div>
+      <div class="panel"><h4>Close field (15″): neighbours, beams, proper motion</h4><div id="sky-close" class="plot tall"></div>
+        <div class="tiny muted" id="sky-close-note"></div></div>
+    </div>
+    <div class="panel">
+      <h4>Sky imagery (optional, online)</h4>
+      <div class="tiny muted" id="sky-img-note">Loads Aladin Lite and HiPS images from CDS Strasbourg only when you click. Images are
+        for orientation; no analysis uses them, and the rest of the app does not need the internet.</div>
+      <div class="row gap" style="margin:.5rem 0"><button class="btn small" id="sky-img-load">load imagery (CDS)</button>
+        <select id="sky-survey" class="hidden"></select></div>
+      <div id="sky-aladin" class="hidden" style="height:460px"></div>
+    </div>
   </section>
 
   <!-- OBJECT LAB -------------------------------------------------------------------->
@@ -174,5 +212,6 @@
 <script src="js/center.js"></script>
 <script src="js/evidence.js"></script>
 <script src="js/controls.js"></script>
+<script src="js/sky.js"></script>
 </body>
 </html>

@@ -22,7 +22,9 @@ Searching for information anomalies in potential technosignature candidates.
 
 ## Status
 
-**Version 0.2.0** — frozen `protocol.yaml`; M0/M1 out-of-sample W2 forecasts with a leakage
+**Version 0.2.1** — new **Sky** screen: the three targets (and the withdrawn ELG-2/3) on an
+offline all-sky map, each target's controls field and 15″ close field; optional online imagery.
+The Overview card now reports the forecast verdict. **0.2.0** — frozen `protocol.yaml`; M0/M1 out-of-sample W2 forecasts with a leakage
 check; synthetic simulations (natural scenarios, positive control, power) in each target's
 real sampling; matched Quick controls; Holm. Run it from **Controls & Models → Run analysis**
 after the download. 0.1.0 brought the repository, stack, audit, ingestion and Object Lab. See [PLAN.md](PLAN.md),
@@ -32,10 +34,10 @@ after the download. 0.1.0 brought the repository, stack, audit, ingestion and Ob
 
 | | |
 |---|---|
-| Portainer | import `dist/solaris-elg-0.2.0.tar`, add the stack from `dist/docker-compose.portainer.yml`; details in [docs/PORTAINER.md](docs/PORTAINER.md) |
+| Portainer | import `dist/solaris-elg-0.2.1.tar`, add the stack from `dist/docker-compose.portainer.yml`; details in [docs/PORTAINER.md](docs/PORTAINER.md) |
 | Development | `docker compose up -d --build` → http://localhost:8091 |
-| Tests | `docker run --rm --entrypoint python solaris-elg:0.2.0 -m pytest -q tests` |
-| Release | `scripts/build_release.sh 0.2.0` (build, tests, compose validation, `docker save`, SHA256SUMS) |
+| Tests | `docker run --rm --entrypoint python solaris-elg:0.2.1 -m pytest -q tests` |
+| Release | `scripts/build_release.sh 0.2.1` (build, tests, compose validation, `docker save`, SHA256SUMS) |
 
 Defaults: host port **8091** (`ELG_PORT`), volume **`solaris-elg-data`** at `/data`, network
 **`solaris-elg-net`**. It runs on a host without SOLARIS and next to it (SOLARIS uses 8090).
@@ -44,10 +46,15 @@ Nothing is downloaded at start; the first page offers **Run Quick**.
 ## Screens
 
 - **Overview** — three target cards (ELG-4 first), audit pin, coverage, scientific status.
+- **Sky** — ELG-1, ELG-4, ELG-5 on an all-sky Mollweide map (equatorial or galactic; galactic
+  plane, ecliptic, ZTF southern limit, NEP), a target table (l, b, ecliptic latitude, distance,
+  coverage, status), each target's 5° field with the controls pool coloured by the reason each
+  candidate was kept or lost, and the 15″ field with Gaia neighbours, WISE/ZTF beams and the
+  proper-motion track. Drawn locally; imagery from CDS (Aladin Lite) loads only on request.
 - **Object Lab** — ZTF and WISE on a common time axis with separate scales, raw/clean,
   flux/mag, seasons, visit details (optical nights before the cut-off), SED, neighbours, cuts,
   archive sources.
-- **Controls & Models** — explicitly N/A until 0.2.0.
+- **Controls & Models** — protocol, forecasts, simulations, power, controls (0.2.0).
 - **Experiment Center** — queue (pause, resume, cancel, retry), runs per target, transfer
   estimate, file import when an archive is down, research log.
 - **Evidence & Report** — author / reproduction / archive / independent data, the pinned
@@ -57,7 +64,7 @@ Nothing is downloaded at start; the first page offers **Run Quick**.
 
 ```
 elg/            application (FastAPI), job queue, archive access, preparation, audit, evidence
-frontend/       static HTML/CSS/JS, Plotly served locally (no CDN)
+frontend/       static HTML/CSS/JS, Plotly served locally (no CDN); optional sky imagery from CDS only on request
 tests/          offline tests with a fake archive (synthetic fixtures, never shown as data)
 docs/           PORTAINER.md
 dist/           release files (stack, PORTAINER.md, SHA256SUMS; the .tar is not in Git)

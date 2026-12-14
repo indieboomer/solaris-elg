@@ -21,7 +21,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import analysis, archive, audit, config, controls, db, evidence, experiment, jobs, protocol, targets  # register job types
+from . import analysis, archive, audit, config, controls, db, evidence, experiment, jobs, protocol, sky, targets  # register job types
 
 
 @asynccontextmanager
@@ -143,7 +143,7 @@ def _summary(code: str) -> dict | None:
     return experiment._read_json(experiment.rdir(code) / "summary.json")
 
 
-def _card(t: dict) -> dict:
+def _card(t: dict, verdicts: dict | None = None) -> dict:
     s = _summary(t["code"])
     st = experiment.sources_state(t["code"])
     c = (s or {}).get("counts") or {}
@@ -155,7 +155,9 @@ def _card(t: dict) -> dict:
     elif s.get("data_blocks"):
         sci = "identification uncertain"
     else:
-        sci = "data ready; forecast test pending (0.2.0)"
+        fc = (verdicts or {}).get(t["code"])
+        sci = (f"forecast test computed: {fc['verdict']}" if fc and fc.get("status") == "computed"
+               else "data ready; forecast test not run yet (Controls & Models)")
     return {"code": t["code"], "gaia_id_declared": t["gaia_id_declared"], "wisea": t["wisea"], "reason": t["reason"],
             "ra": t["ra"], "dec": t["dec"], "has_data": s is not None, "built_utc": (s or {}).get("built_utc"),
             "counts": c, "feasibility": (s or {}).get("feasibility"), "data_blocks": (s or {}).get("data_blocks", []), "scientific_status": sci,
@@ -167,7 +169,8 @@ def _card(t: dict) -> dict:
 @app.get("/api/targets")
 def list_targets():
     a = audit.latest()
-    return {"targets": [_card(t) for t in targets.ordered()],
+    verdicts = {r["code"]: r for r in analysis.build_summary().get("targets", [])}
+    return {"targets": [_card(t, verdicts) for t in targets.ordered()],
             "withdrawn": [{**w, "author_status": ((a or {}).get("objects", {}).get(k) or {}).get("status_author")}
                           for k, w in targets.WITHDRAWN.items()],
             "audit": {"sha": (a or {}).get("sha"), "commit_date": (a or {}).get("commit_date"),
@@ -337,6 +340,16 @@ def analysis_detail(code: str):
                 rows.append([r["scenario"], r["f"], r["lag"], r["delta"]])
     return {"code": code, "protocol_sha": sha, "protocol_kind": kind, "simulations": sim, "forecast": fc,
             "controls": ctl, "sim_rows": rows, "sim_rows_columns": ["scenario", "f", "lag", "delta"]}
+
+
+@app.get("/api/sky")
+def sky_overview():
+    return sky.overview()
+
+
+@app.get("/api/sky/{code}")
+def sky_field(code: str):
+    return sky.field(_code(code)["code"])
 
 
 @app.get("/api/docs/{name}", response_class=PlainTextResponse)

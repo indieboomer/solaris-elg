@@ -221,6 +221,12 @@ uwzględnienie znanych procesów naturalnych?
   do tych samych danych.
 - **Ograniczenie (0.1.0):** żadna prognoza nie była jeszcze policzona.
 
+**Wersja 0.2.1.** Nowy ekran Sky: położenie ELG-1, ELG-4 i ELG-5 na mapie nieba, pola gwiazd
+kontrolnych i najbliższe otoczenie (15″). Wszystkie trzy cele leżą wysoko nad płaszczyzną
+Galaktyki (b = 40–66°), więc tło gwiazd jest rzadkie. ELG-1 i ELG-5 są daleko od ekliptyki
+(58–63°), co daje NEOWISE więcej ekspozycji na wizytę. Pozycje wycofanych ELG-2 i ELG-3 są
+przybliżone, odczytane z oznaczeń. Mapa niczego nie liczy i nie zmienia wyników 0.2.0.
+
 **Wersja 0.2.0.**
 - **Protokół:** zamrożony (SHA zapisane na wolumenie) przed pierwszą prognozą celu.
 - **Symulacje:** policzone w rzeczywistym próbkowaniu przed wynikiem celu.

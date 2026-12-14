@@ -341,3 +341,23 @@ def test_restart_resumes_running_job(client):
     assert j["status"] == "done"
     logs = [l["message"] for l in client.get("/api/log", params={"job_id": jid}).json()]
     assert sum("started" in m for m in logs) == 2
+
+
+def test_sky_map(client):
+    """0.2.1: the sky map shows real positions only and never queries an archive."""
+    from elg import sky
+    ra, dec = sky.designation_position("ELG-2_SDSS_J141627+355511")
+    assert abs(ra - 214.1125) < 1e-6 and abs(dec - (35 + 55 / 60 + 11 / 3600)) < 1e-6
+    assert sky.designation_position("no designation") is None
+    f = sky.frames(266.40499, -28.93617)            # galactic centre (ICRS): l = 0, b = 0
+    assert abs((f["l"] + 180) % 360 - 180) < 1e-3 and abs(f["b"]) < 1e-3
+    f = sky.frames(192.85948, 27.12825)             # north galactic pole: b = 90
+    assert abs(f["b"] - 90) < 1e-3
+    d = client.get("/api/sky").json()
+    assert [t["code"] for t in d["targets"]] == ["ELG-4", "ELG-1", "ELG-5"]
+    assert all(-90 <= t["b"] <= 90 and t["status"] for t in d["targets"])
+    assert {w["code"] for w in d["withdrawn"]} == {"ELG-2", "ELG-3"}
+    fld = client.get("/api/sky/ELG-4").json()
+    assert fld["code"] == "ELG-4" and isinstance(fld["pool"], list) and isinstance(fld["neighbours"], list)
+    assert all(p["state"] in ("kept", "lost", "pool") for p in fld["pool"])
+    assert client.get("/api/sky/ELG-9").status_code == 404

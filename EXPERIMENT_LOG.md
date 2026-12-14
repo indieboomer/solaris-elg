@@ -132,3 +132,19 @@ export work.
 - every scenario running;
 - Holm;
 - the TAP upload encoding.
+
+## 2026-12-14 · 0.2.1 · Sky screen
+
+- New `/api/sky` and `/api/sky/{code}` read local files only (target declarations, Gaia
+  results, the controls pool as downloaded); no archive is queried.
+- Galactic and ecliptic coordinates with astropy. ELG-4 l = 3.7°, b = +66.2°; ELG-1
+  l = 64.6°, b = +50.4°; ELG-5 l = 126.5°, b = +40.3°. Ecliptic latitudes 26°, 59°, 63°.
+- ELG-4 field: 131 pool stars (1 kept, 39 amplitude, 27 infeasible, 8 crowded, 56 not
+  downloaded); no other Gaia source within 15″ of ELG-4.
+- Withdrawn ELG-2/3 are drawn from their designations (approximate) and labelled as such.
+- Optional imagery: Aladin Lite v3 and HiPS from CDS, loaded only on a click; nothing in the
+  analysis uses it.
+- Overview card: the fixed text "forecast test pending (0.2.0)" replaced by the analysis verdict.
+- No model, rule, threshold or protocol changed; protocol SHA unchanged. The code SHA changes
+  (new module), so results of 0.2.1 runs carry a new code SHA.
+- Tests: 31 pass (1 new: designations, coordinate frames, sky endpoints).

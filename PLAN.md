@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 0.1.0 | Own repo, stack, volume, queue; audit of ELG-4 (and ELG-1, ELG-5); ZTF and NEOWISE | From an empty volume to a plot with real points and a visit table | ✅ 2026-12-14 |
 | 0.2.0 | Frozen `protocol.yaml`, leakage control, simulations, M0/M1, Quick | ELG-4 forecasts or the documented reason why the test cannot run | ✅ 2026-12-14 |
+| 0.2.1 | Sky screen (all-sky map, fields, optional imagery); verdict on the Overview card | The three targets and their fields on the sky | ✅ 2026-12-14 |
 | 1.0.0 | Three targets, controls, secondary analyses, export, deployment tests | Repeatable experiment and an independent Portainer package | |
 
 ## 0.2.0 — done
