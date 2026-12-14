@@ -189,3 +189,6 @@ export work.
   value (listed as `unverified`). A test checks every figure star lies in its own IAU constellation.
 - Targets: ELG-4 Boötes (about 5° from Arcturus), ELG-1 Hercules, ELG-5 Camelopardalis (astropy, IAU boundaries).
 - No analysis, protocol or result changed.
+
+- Server: 0.4.1 deployed (user's request; no job was running); exploratory job 4 (user's
+  request) froze `1f092a8c7dff`; results identical to the development volume.

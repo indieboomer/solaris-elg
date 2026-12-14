@@ -217,3 +217,10 @@ ordinal metrics are computed. 27 tests, none at q ≤ 0.05.
   optical and the near-infrared in early 2024, the kind of change a photospheric (activity)
   episode or a calibration step would give; one event cannot separate them. Nothing here bears
   on life or technology.
+
+### Server run of 0.4.0/0.4.1 (2026-12-14, job 4)
+
+Exploratory protocol `1f092a8c7dff` frozen on the server. ELG-4 identical to the development
+volume (reference variant Δ −0.120; W1 variants p 0.01–0.02; g dips 3 events, p 0.015);
+ELG-1 and ELG-5: no feasible variant, too few nights for dips. 19 tests, none at q ≤ 0.05
+(smallest q 0.063).
