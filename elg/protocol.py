@@ -18,6 +18,10 @@ import yaml
 from . import archive, config
 
 SOURCE = config.APP_DIR / "protocol.yaml"
+# The secondary (exploratory) protocol of the information layer has its own file, SHA and
+# freeze state; it never changes the primary (confirmatory) record.
+SOURCES = {"primary": SOURCE, "secondary": config.APP_DIR / "secondary.yaml"}
+STATE_FILES = {"primary": "state.json", "secondary": "state-secondary.json"}
 
 
 def root() -> Path:
@@ -26,32 +30,32 @@ def root() -> Path:
     return d
 
 
-def current_text() -> str:
-    return SOURCE.read_text(encoding="utf-8")
+def current_text(which: str = "primary") -> str:
+    return SOURCES[which].read_text(encoding="utf-8")
 
 
 def sha_of(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def load(sha: str | None = None) -> dict:
-    text = (root() / f"{sha}.yaml").read_text(encoding="utf-8") if sha else current_text()
+def load(sha: str | None = None, which: str = "primary") -> dict:
+    text = (root() / f"{sha}.yaml").read_text(encoding="utf-8") if sha else current_text(which)
     return yaml.safe_load(text)
 
 
-def state() -> dict:
-    p = root() / "state.json"
+def state(which: str = "primary") -> dict:
+    p = root() / STATE_FILES[which]
     return json.loads(p.read_text()) if p.exists() else {"frozen": [], "confirmatory_sha": None, "unblinded": None}
 
 
-def _save(s: dict) -> None:
-    archive.write_json_atomic(root() / "state.json", s)
+def _save(s: dict, which: str = "primary") -> None:
+    archive.write_json_atomic(root() / STATE_FILES[which], s)
 
 
-def freeze() -> dict:
-    text = current_text()
+def freeze(which: str = "primary") -> dict:
+    text = current_text(which)
     sha = sha_of(text)
-    s = state()
+    s = state(which)
     dst = root() / f"{sha}.yaml"
     if not dst.exists():
         dst.write_text(text, encoding="utf-8")
@@ -60,26 +64,26 @@ def freeze() -> dict:
                             "after_unblinding": s["unblinded"] is not None})
     if s["confirmatory_sha"] is None:
         s["confirmatory_sha"] = sha
-    _save(s)
+    _save(s, which)
     return {"sha": sha, "confirmatory": sha == s["confirmatory_sha"], "state": s}
 
 
-def active() -> tuple[str, dict, str]:
-    """(sha, protocol, kind) for the protocol in the image; kind is 'confirmatory' or 'exploratory'.
-    Raises if the protocol in the image has not been frozen."""
-    sha = sha_of(current_text())
-    s = state()
+def active(which: str = "primary") -> tuple[str, dict, str]:
+    """(sha, protocol, kind) for the protocol in the image; kind is 'confirmatory' or 'exploratory'
+    (the secondary protocol is always exploratory). Raises if it has not been frozen."""
+    sha = sha_of(current_text(which))
+    s = state(which)
     if not any(f["sha"] == sha for f in s["frozen"]):
-        raise RuntimeError("protocol not frozen: run 'Freeze protocol' first")
-    kind = "confirmatory" if sha == s["confirmatory_sha"] else "exploratory"
+        raise RuntimeError(f"{which} protocol not frozen" + (": run 'Freeze protocol' first" if which == "primary" else ""))
+    kind = "confirmatory" if which == "primary" and sha == s["confirmatory_sha"] else "exploratory"
     return sha, load(sha), kind
 
 
-def mark_unblinded(sha: str, run_id: str) -> None:
-    s = state()
+def mark_unblinded(sha: str, run_id: str, which: str = "primary") -> None:
+    s = state(which)
     if s["unblinded"] is None:
         s["unblinded"] = {"sha": sha, "utc": _utc(), "run_id": run_id}
-        _save(s)
+        _save(s, which)
 
 
 def code_sha() -> str:

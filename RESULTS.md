@@ -156,3 +156,35 @@ configuration.
 
 Holm over the three tests: every adjusted p = 1. Nothing in these results bears on life or
 technology. A forecast gain would measure shared predictive information only.
+
+## Version 0.3.0 — information layer (exploratory; development volume, 2026-12-14)
+
+Secondary protocol `secondary.yaml`, frozen separately from the primary protocol. ELG-4 only on
+the development volume (the server run follows). All null and recovery series are synthetic.
+
+### R-E8 ELG-4: no structure beyond a matched OU process once one bad exposure is removed
+
+- **A single exposure made a "strange pattern".** In a first development run the r band showed
+  increment skewness of −11.6 at 3 d (null 5–95 %: −0.45 … 0.59), a predictive gain far above
+  the null and an OU timescale of 16 d. All of it came from one ZTF r exposure (night 59301,
+  15.17 mag instead of 13.5; PSF fit chi 10.9, sharp 0.88; catflags 0; no counterpart in g one
+  day before and three days after). Without it the skewness is −0.27 and the r timescale 250 d.
+  The secondary protocol now screens PSF fits (chi ≤ 4, |sharp| ≤ 0.25): 1 of 1470 exposures
+  removed. This was decided after that look and is recorded in the protocol itself.
+- **Admissibility.** Measures that need an equal cadence (permutation entropy, LZ, block
+  entropies, ordinal irreversibility) are N/A for ZTF: no run of 24 consecutive 3-d bins exists,
+  and no bin width from 2 to 10 d gives the 96 bins required. WISE: 25 visits with 316 regular
+  exposures; W1 ordinal metrics pass recovery, W2 do not (too noisy).
+- **Recovery.** MI at 100 and 300 d, the most-unusual-season statistic, and (g) skewness at
+  30 d do not recover injected structure at this sampling (AUC < 0.7): N/A.
+- **Results (screened).** 20 tests with a defined p; smallest p: g memory gain 0.035, g
+  predictive gain 0.040, W1 ordinal irreversibility 0.060; **none at q ≤ 0.05** after BH.
+  Most unusual season: 2023 (MI at 3 d), not testable (N/A).
+- **Control pool (descriptive).** 66 downloaded stars with ≥ 60 r nights have amplitudes 0.001–
+  0.02; ELG-4 has 0.08. Their short-lag MI is near zero because their variability is below the
+  noise, so the pool cannot serve as a reference for ELG-4's metrics (SOLARIS R8).
+- **Reading.** ELG-4's optical variability is consistent with a linear Gaussian process with a
+  timescale of months (r: 250 d, g: 207 d). Nothing here bears on life or technology.
+- **Consequence for the primary test.** The confirmatory 0.2.0 record is not changed. Its optical
+  feature is a median of ≥ 3 nights, so a single exposure has little leverage; a PSF-screened
+  variant will be run as an exploratory analysis in 0.4.0.

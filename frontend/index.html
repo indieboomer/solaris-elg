@@ -20,6 +20,7 @@
     <a href="#/sky" data-view="sky">Sky</a>
     <a href="#/object" data-view="object">Object Lab</a>
     <a href="#/controls" data-view="controls">Controls &amp; Models</a>
+    <a href="#/information" data-view="information">Information</a>
     <a href="#/center" data-view="center">Experiment Center</a>
     <a href="#/evidence" data-view="evidence">Evidence &amp; Report</a>
   </nav>
@@ -158,6 +159,43 @@
     </div>
   </section>
 
+  <!-- INFORMATION ----------------------------------------------------------------------->
+  <section class="view page" id="view-information">
+    <div class="panel hero">
+      <div class="eyebrow">Information layer · secondary protocol · exploratory</div>
+      <h2>Does the variability carry structure beyond a linear Gaussian (OU) process?</h2>
+      <p class="muted small">SOLARIS information metrics on ZTF (per band) and on WISE exposures inside visits. Each metric is
+        compared with a <b>synthetic</b> OU null matched to the band (sd and timescale with the real errors) in the real sampling,
+        and is reported only if it recovers injected structure (periodic signal, asymmetric dips) at that sampling — else N/A
+        with the reason. Measures that need an equal cadence run only on admissible segments. All p-values form one family
+        with Benjamini–Hochberg FDR. A departure from the null means non-linear, non-Gaussian or time-asymmetric variability:
+        it does not identify a cause and says nothing about life or technology. The primary test (Controls &amp; Models) is
+        not changed by anything here.</p>
+      <div id="in-protocol" class="small"></div>
+      <pre id="in-yaml" class="tiny scroll hidden" style="max-height:380px"></pre>
+    </div>
+    <div class="panel"><h4>Family (all targets, BH FDR)</h4><div class="scroll short"><table class="table" id="in-family"></table></div>
+      <div class="tiny muted" id="in-family-note"></div></div>
+    <div class="row gap" style="margin:.6rem 0"><span class="small muted">Target</span><select id="in-target"></select>
+      <div class="seg" id="in-band"></div></div>
+    <div id="in-na" class="panel hidden"></div>
+    <div id="in-body">
+      <div class="panel"><div class="small" id="in-adm"></div><div class="tiny muted" id="in-excluded"></div></div>
+      <div class="grid2">
+        <div class="panel"><h4>Metrics vs matched null</h4><div class="scroll"><table class="table" id="in-metrics"></table></div></div>
+        <div class="panel"><h4>Target relative to the null (standardised)</h4><div id="in-intervals" class="plot tall"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h4>Seasons</h4><div id="in-seasons" class="plot"></div><div class="tiny muted" id="in-seasons-note"></div></div>
+        <div class="panel"><h4>Influence: one season left out</h4><div class="scroll"><table class="table" id="in-influence"></table></div></div>
+      </div>
+      <div class="panel"><h4>WISE: exposures inside visits</h4><div class="scroll"><table class="table" id="in-wise"></table></div></div>
+      <div class="panel"><h4>Control pool (descriptive)</h4>
+        <div class="row gap"><select id="in-ctl-metric"></select></div>
+        <div id="in-controls" class="plot"></div><div class="tiny muted" id="in-controls-note"></div></div>
+    </div>
+  </section>
+
   <!-- EXPERIMENT CENTER --------------------------------------------------------------->
   <section class="view page" id="view-center">
     <div class="tiles" id="tiles"></div>
@@ -213,5 +251,6 @@
 <script src="js/evidence.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/sky.js"></script>
+<script src="js/information.js"></script>
 </body>
 </html>

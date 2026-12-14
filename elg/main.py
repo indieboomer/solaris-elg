@@ -21,7 +21,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import analysis, archive, audit, config, controls, db, evidence, experiment, jobs, protocol, sky, targets  # register job types
+from . import analysis, archive, audit, config, controls, db, evidence, experiment, information_jobs, jobs, protocol, sky, targets  # register job types
 
 
 @asynccontextmanager
@@ -340,6 +340,25 @@ def analysis_detail(code: str):
                 rows.append([r["scenario"], r["f"], r["lag"], r["delta"]])
     return {"code": code, "protocol_sha": sha, "protocol_kind": kind, "simulations": sim, "forecast": fc,
             "controls": ctl, "sim_rows": rows, "sim_rows_columns": ["scenario", "f", "lag", "delta"]}
+
+
+@app.get("/api/information")
+def information_summary():
+    s = information_jobs.summary()
+    try:
+        sha = protocol.active("secondary")[0]
+        st = protocol.state("secondary")
+    except RuntimeError:
+        sha, st = None, protocol.state("secondary")
+    return {**s, "secondary_protocol": {"sha": protocol.sha_of(protocol.current_text("secondary")), "frozen_sha": sha,
+                                        "state": st, "text": protocol.current_text("secondary")}}
+
+
+@app.get("/api/information/{code}")
+def information_detail(code: str):
+    t = _code(code)
+    r = information_jobs.load(t["code"])
+    return r or {"code": t["code"], "status": "not run"}
 
 
 @app.get("/api/sky")

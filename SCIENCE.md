@@ -178,6 +178,30 @@ hyper-parameter of the units before the cut-off must stay bit-identical.
 **Multiplicity.** Holm over the three primary tests (ELG-1, ELG-4, ELG-5). All targets are
 retrospective: they were selected from the same archives.
 
+## 5b. Information layer (0.3.0, secondary protocol, exploratory)
+
+`secondary.yaml` is frozen separately (own SHA and state) and never changes the primary record.
+Inputs: clean ZTF exposures after a PSF-fit screen (chi ≤ 4, |sharp| ≤ 0.25), nightly means,
+relative flux per object id; WISE single exposures inside visits.
+
+- **Cadence-robust metrics** use physical time: mutual information of equiprobable symbols
+  (k = 3) at lags 3, 10, 30, 100, 300 d (pairs within ±20 %, bias-corrected); skewness of
+  increments at 3, 10, 30 d (zero for a time-reversible process); one-step-ahead predictive gain
+  of an OU model with measurement errors (Kalman filter) over white noise and of the fitted
+  timescale over a 3-d one ("memory"), trained on the first 60 % of seasons, scored on the rest.
+- **Equal-cadence metrics** (permutation entropy, LZ76, ordinal irreversibility) only on runs of
+  consecutive 3-d bins ≥ 24 long, ≥ 96 bins in total, regular sampling inside bins.
+- **Null:** Gaussian OU matched to each band by maximum likelihood with the errors, at the real
+  times and errors (199 realizations). **Recovery:** 60 realizations each of an injected periodic
+  signal and of asymmetric dips; a metric with best AUC < 0.7 is N/A. WISE: null = exposures
+  shuffled inside each visit; recovery with a within-visit drift and a sawtooth.
+- **Seasons:** per-season metrics; the most unusual season (max robust z) is selected the same
+  way in every null realization. One-season-out values show influence.
+- **Inference:** two-sided empirical p against the null; BH FDR (q = 0.05) over all defined
+  p-values of all targets, bands and instruments. N/A metrics are not in the family.
+- **Controls:** the stars downloaded for the primary controls, same screen and metrics,
+  shown against amplitude only (no p-value).
+
 ## 6. Independence
 
 All ZTF and NEOWISE data up to the author's selection date may have been inspected by the
@@ -220,6 +244,18 @@ uwzględnienie znanych procesów naturalnych?
 - **Niezależność:** wszystkie wyniki są retrospektywne, bo autor wybierał cele, mając dostęp
   do tych samych danych.
 - **Ograniczenie (0.1.0):** żadna prognoza nie była jeszcze policzona.
+
+**Wersja 0.3.0 (warstwa informacyjna, eksploracyjna).**
+- **Cel:** sprawdzić pomysł SOLARIS, czyli czy zmienność gwiazdy ma strukturę, której nie
+  wyjaśnia prosty proces losowy z pamięcią (OU).
+- **Pułapka:** pierwszy przebieg pokazał w ZTF r silną asymetrię (nagłe spadki). Cały efekt
+  dawała jedna wadliwa ekspozycja z nieudanym dopasowaniem PSF, bez potwierdzenia w paśmie g.
+  Po dodaniu cięcia jakości PSF (zapisanego w protokole) efekt znika.
+- **Wynik ELG-4:** żadna miara nie odbiega od dopasowanego procesu OU po korekcie FDR (20
+  testów). Miary wymagające równej kadencji są niedopuszczalne dla ZTF (za duże luki).
+- **Kontrole:** gwiazdy z puli są 4–80 razy mniej zmienne niż ELG-4, więc nie są dla niego
+  punktem odniesienia.
+- Nic z tego nie dotyczy życia ani technologii.
 
 **Wersja 0.2.1.** Nowy ekran Sky: położenie ELG-1, ELG-4 i ELG-5 na mapie nieba, pola gwiazd
 kontrolnych i najbliższe otoczenie (15″). Wszystkie trzy cele leżą wysoko nad płaszczyzną

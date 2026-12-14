@@ -1,0 +1,90 @@
+# SOLARIS-ELG secondary (exploratory) protocol: the information layer (brief §D).
+# Frozen (SHA-256 recorded) before any information metric of a target is computed. It does not
+# touch the confirmatory primary test (protocol.yaml). Every result here is EXPLORATORY: the
+# full grid is reported, BH FDR is applied over the whole family, and no variant replaces the
+# primary result.
+protocol_version: "0.3.0"
+written: "2026-12-14"
+kind: exploratory
+
+notes_before_freeze:
+  - "A development run on the dev volume (2026-12-14) printed ELG-4 information metrics before this
+    protocol was frozen. Only one change followed: a time-irreversible WISE recovery signal
+    (sawtooth) was added, because a sinusoid is time-reversible and cannot test an irreversibility
+    estimator. No bin width, lag, threshold, null or metric was changed after that look."
+  - "The same look showed increment skewness of -11.6 in ZTF r, driven by one exposure (night 59301,
+    15.17 mag vs 13.5, chi 10.9, sharp 0.88, catflags 0, no counterpart in g). A PSF-quality screen
+    (chi <= 4, |sharp| <= 0.25) was therefore added before freezing; it removes 1 of 1470 ELG-4
+    exposures. The primary (confirmatory) test is unchanged."
+  - "Equal-cadence measures are N/A for ELG-4 ZTF at every bin width from 2 to 10 d (run lengths,
+    sampling geometry only); the 3-d bins and the 96-bin minimum were kept."
+
+data:
+  # ZTF nights per band; relative flux per object id (median of that id's nights = 1).
+  bands: [r, g]
+  min_nights_per_band: 60
+  # PSF-fit quality of single ZTF exposures (not in the 0.1.0 cleaning; catflags = 0 does not
+  # catch a failed PSF fit). Conventional limits, not tuned on any target; every exclusion is listed.
+  ztf_psf_quality: {max_chi: 4.0, max_abs_sharp: 0.25}
+  # WISE: single exposures inside each visit (one orbit apart, ~1.6 h) form the only regular
+  # cadence; visits are separate segments, never joined.
+  wise_bands: [W1, W2]
+
+segments:
+  # Measures that assume an equal cadence (ordinal patterns, LZ, block entropies) run only on
+  # admissible segments: consecutive bins of fixed physical width, each bin holding >= 1 night,
+  # no empty bin inside the segment, and the sampling inside bins regular enough.
+  ztf_bin_days: 3.0
+  min_segment_bins: 24
+  min_total_bins: 96
+  max_bin_jitter_fraction: 0.5      # sd of (night time - bin centre) / bin width, uniform = 0.29
+  wise_min_exposures_per_visit: 8
+  wise_max_spacing_ratio: 3.0       # max / median spacing inside a visit
+  wise_min_visits: 10
+
+metrics:
+  symbols_k: 3                      # equiprobable partition (edges from all segments together)
+  permutation_order: 3
+  mi_lags_days: [3, 10, 30, 100, 300]
+  mi_lag_tolerance: 0.2             # pairs with |dt - lag| <= tolerance * lag (at least 1 d)
+  mi_min_pairs: 60
+  asymmetry_lags_days: [3, 10, 30]
+  predictive:                       # one-step-ahead OU (Kalman, measurement errors) vs white noise
+    train_fraction_seasons: 0.6
+  memory:                           # long vs short history: OU with tau fitted vs tau capped
+    short_tau_days: 3.0
+
+per_season:
+  min_nights: 20
+  # "most unusual season": max over seasons of |m_s - median| / (IQR / 1.349), per metric;
+  # the whole selection is repeated in every simulation.
+
+simulation:
+  # Null: Gaussian OU matched to each band of the target (sd and tau by maximum likelihood with
+  # the measurement errors), sampled at the real night times with the real errors. Linear,
+  # Gaussian and time-reversible, so departures point to nonlinearity, non-Gaussianity or
+  # asymmetry, not to anything else.
+  m_null: 199
+  seed: 20261215
+  recovery:
+    # Each estimator must separate injected structure from the matched null in the same
+    # sampling, else it is N/A ("not recoverable at this sampling").
+    m_per_class: 60
+    min_auc: 0.70
+    signals:
+      periodic: {period_days: [5, 60], amplitude_sd: 1.0}
+      asymmetric_dips: {rate_per_year: 4, depth_sd: 3.0, fall_days: 2, recovery_days: 30}
+    # WISE (inside visits, null = exposures shuffled within each visit): a time-reversible and a
+    # time-irreversible structure of one visit length, amplitude = the visit's own scatter.
+    wise_signals: [drift, sawtooth]
+
+controls:
+  # Descriptive comparison with the stars already downloaded for the controls step (no new
+  # selection, no new downloads beyond the cache). Metrics depend on amplitude and star type
+  # (SOLARIS R8), so the comparison is shown against optical amplitude, never as a p-value.
+  use_downloaded_pool: true
+
+inference:
+  family: all metrics x bands x instruments x lags with a defined p-value
+  fdr: bh
+  q: 0.05

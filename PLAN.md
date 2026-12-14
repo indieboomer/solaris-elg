@@ -5,6 +5,9 @@
 | 0.1.0 | Own repo, stack, volume, queue; audit of ELG-4 (and ELG-1, ELG-5); ZTF and NEOWISE | From an empty volume to a plot with real points and a visit table | ✅ 2026-12-14 |
 | 0.2.0 | Frozen `protocol.yaml`, leakage control, simulations, M0/M1, Quick | ELG-4 forecasts or the documented reason why the test cannot run | ✅ 2026-12-14 |
 | 0.2.1 | Sky screen (all-sky map, fields, optional imagery); verdict on the Overview card | The three targets and their fields on the sky | ✅ 2026-12-14 |
+| 0.3.0 | Information layer: secondary protocol, admissibility, matched OU null, recovery, FDR, Information screen | SOLARIS metrics for ELG-4 with N/A reasons | ✅ 2026-12-14 |
+| 0.4.0 | Secondary analyses: optical–IR lags, W1, long vs short history, dips and recovery; PSF-screen variant of the primary test (exploratory) | Lag and dip results in one FDR family | |
+| 0.5.0 | Controls v2 (new primary protocol version, exploratory): amplitude-matched controls from a wider field; Standard/Extended | Exchangeable controls or a documented reason | |
 | 1.0.0 | Three targets, controls, secondary analyses, export, deployment tests | Repeatable experiment and an independent Portainer package | |
 
 ## 0.2.0 — done
@@ -13,6 +16,15 @@
 feature with a per-object-id reference; M0/M1 Gaussian-process forecasts with an expanding
 window; leakage check on every run; synthetic simulations (6 scenarios + positive control,
 M = 99) in each target's sampling; 50 matched Quick controls; Holm. Results: RESULTS R-E5–R-E7.
+
+## 0.3.0 — done
+
+`secondary.yaml` (exploratory, own freeze state); PSF-quality screen of ZTF exposures; cadence-
+robust metrics (MI and increment skewness at physical lags, OU predictive and memory gain) and
+equal-cadence metrics on admissible segments only; matched OU null and recovery (periodic, dips)
+in each band's real sampling; per-season table, most unusual season repeated in the null,
+one-season-out influence; WISE ordinal metrics inside visits with a shuffle null; control pool
+by amplitude; BH FDR over the family. Results: RESULTS R-E8.
 
 ## 1.0.0 — to do
 

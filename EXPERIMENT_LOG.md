@@ -148,3 +148,20 @@ export work.
 - No model, rule, threshold or protocol changed; protocol SHA unchanged. The code SHA changes
   (new module), so results of 0.2.1 runs carry a new code SHA.
 - Tests: 31 pass (1 new: designations, coordinate frames, sky endpoints).
+
+## 2026-12-14 · 0.3.0 · Information layer (development volume, ELG-4)
+
+1. `secondary.yaml` written; `protocol.py` generalised (`which = primary | secondary`, own state
+   file `state-secondary.json`). The primary state is untouched.
+2. **Prototype look before freezing.** A development script printed ELG-4 metrics before the
+   secondary protocol was frozen. Disclosed in `secondary.yaml` (`notes_before_freeze`).
+3. Run-length check (sampling geometry only): no ZTF bin width from 2 to 10 d gives ≥ 96 bins in
+   runs of ≥ 24, so equal-cadence measures are N/A for ELG-4; the 3-d / 96-bin rule was kept.
+4. WISE recovery used only a sinusoid, which is time-reversible and cannot test an
+   irreversibility estimator; a sawtooth was added (methodological correction).
+5. Job #5 (dev): r-band skewness −11.6 at 3 d, traced to one exposure (night 59301, chi 10.9,
+   sharp 0.88). PSF screen added to the secondary protocol (1 of 1470 exposures removed).
+6. Job #6 (dev, final protocol): 638 synthetic realizations in < 1 min; 20 tests, none at
+   q ≤ 0.05; control pool metrics for 66 stars.
+7. Tests: 41 pass (10 new: separate freeze, estimator limits, physical-lag pairs, OU timescale,
+   Kalman white-noise limit, dips vs null, PSF screen, admissibility, recovery N/A, BH).
