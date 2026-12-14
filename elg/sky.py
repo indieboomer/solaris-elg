@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from astropy import units as u
-from astropy.coordinates import BarycentricTrueEcliptic, SkyCoord
+from astropy.coordinates import BarycentricTrueEcliptic, SkyCoord, get_constellation
 
 from . import analysis, config, controls, db, experiment, protocol, sources, targets
 
@@ -25,7 +25,8 @@ def frames(ra: float, dec: float) -> dict:
     c = SkyCoord(ra * u.deg, dec * u.deg, frame="icrs")
     g = c.galactic
     e = c.transform_to(BarycentricTrueEcliptic(equinox="J2000"))
-    return {"l": float(g.l.deg), "b": float(g.b.deg), "ecl_lon": float(e.lon.deg), "ecl_lat": float(e.lat.deg)}
+    return {"l": float(g.l.deg), "b": float(g.b.deg), "ecl_lon": float(e.lon.deg), "ecl_lat": float(e.lat.deg),
+            "constellation": str(get_constellation(c))}   # IAU boundaries (astropy, offline)
 
 
 def designation_position(name: str) -> tuple[float, float] | None:

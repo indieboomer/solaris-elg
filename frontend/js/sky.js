@@ -1,7 +1,7 @@
 /* Sky: ELG-1, ELG-4, ELG-5 on an offline all-sky map (Plotly, Mollweide), each target's field
    (controls pool, Gaia neighbours, WISE/ZTF beams) and optional online imagery (Aladin Lite, CDS).
    Only real catalogue positions are drawn. Mollweide fallback helpers adapted from SOLARIS sky.js (rev 761754f). */
-const SKY = { data: null, frame: "eq", fields: {}, cur: "ELG-4", aladin: null, showPools: true };
+const SKY = { data: null, frame: "eq", fields: {}, cur: "ELG-4", aladin: null, showPools: true, showConst: true, region: false, figures: null };
 
 const R2D = 180 / Math.PI, D2R = Math.PI / 180;
 function galToEq(l, b) {
@@ -61,6 +61,32 @@ function drawSky() {
   tr.push({ type: "scattergeo", mode: "markers+text", lon: [nep[0]], lat: [nep[1]], text: ["NEP"], textposition: "top center",
     textfont: { color: "rgba(226,170,79,0.8)", size: 10 }, marker: { symbol: "cross-thin", size: 9, color: COLORS.amber,
       line: { color: COLORS.amber, width: 1.5 } }, name: "North ecliptic pole", hoverinfo: "name" });
+  if (SKY.showConst && SKY.figures) {
+    const lon = [], lat = [], lx = [], ly = [], ln = [];
+    for (const c of SKY.figures.constellations) {
+      for (const line of c.lines) {
+        let prev = null;
+        for (const [ra, dec] of line) {
+          const [x, y] = skyXY(ra, dec);
+          if (prev !== null && Math.abs(x - prev) > 180) { lon.push(null); lat.push(null); }
+          lon.push(x); lat.push(y); prev = x;
+        }
+        lon.push(null); lat.push(null);
+      }
+      const [x, y] = skyXY(...c.label);
+      lx.push(x); ly.push(y); ln.push(c.name);
+    }
+    for (const c of SKY.figures.labels_only || []) { const [x, y] = skyXY(...c.label); lx.push(x); ly.push(y); ln.push(c.name); }
+    tr.push({ type: "scattergeo", mode: "lines", lon, lat, name: "constellations (stick figures)", hoverinfo: "skip",
+      line: { color: "rgba(120,150,210,0.55)", width: 1 } });
+    tr.push({ type: "scattergeo", mode: "text", lon: lx, lat: ly, text: ln, name: "constellation names", showlegend: false, hoverinfo: "skip",
+      textfont: { color: "rgba(150,175,225,0.85)", size: SKY.region ? 13 : 10, family: "Georgia, serif" } });
+    const st = SKY.figures.stars, sxy = st.map((s) => skyXY(s.ra, s.dec));
+    tr.push({ type: "scattergeo", mode: "markers+text", lon: sxy.map((q) => q[0]), lat: sxy.map((q) => q[1]), text: st.map((s) => s.name),
+      textposition: "bottom center", textfont: { color: "rgba(230,235,240,0.7)", size: SKY.region ? 11 : 9 },
+      marker: { size: st.map((s) => Math.max(3, 8 - 1.6 * (s.mag ?? 2))), color: "rgba(255,250,235,0.9)" }, name: "bright stars", showlegend: false,
+      hovertemplate: "%{text}<extra></extra>" });
+  }
   if (SKY.showPools) {
     for (const [code, f] of Object.entries(SKY.fields)) {
       if (!f.pool || !f.pool.length) continue;
@@ -80,18 +106,22 @@ function drawSky() {
   }
   const t = d.targets, xy = t.map((x) => skyXY(x.ra, x.dec));
   tr.push({ type: "scattergeo", mode: "markers+text", lon: xy.map((q) => q[0]), lat: xy.map((q) => q[1]),
-    text: t.map((x) => x.code), textposition: "top center", textfont: { color: COLORS.text, size: 12 },
+    text: t.map((x) => x.code), textposition: t.map((x) => SKY.region && x.code === "ELG-4" ? "bottom center" : "top center"),
+    textfont: { color: COLORS.text, size: SKY.region ? 14 : 12 },
     marker: { size: t.map((x) => x.code === SKY.cur ? 15 : 11), color: t.map(TARGET_COLOR), line: { color: "#fff", width: t.map((x) => x.code === SKY.cur ? 2 : 0.8) } },
-    name: "ELG targets", customdata: t.map((x) => [x.ra.toFixed(4), x.dec.toFixed(4), x.l.toFixed(2), x.b.toFixed(2), x.ecl_lat.toFixed(2), x.status]),
-    hovertemplate: "<b>%{text}</b><br>RA %{customdata[0]}°, Dec %{customdata[1]}°<br>l %{customdata[2]}°, b %{customdata[3]}°" +
+    name: "ELG targets", customdata: t.map((x) => [x.ra.toFixed(4), x.dec.toFixed(4), x.l.toFixed(2), x.b.toFixed(2), x.ecl_lat.toFixed(2), x.status, x.constellation || ""]),
+    hovertemplate: "<b>%{text}</b> · %{customdata[6]}<br>RA %{customdata[0]}°, Dec %{customdata[1]}°<br>l %{customdata[2]}°, b %{customdata[3]}°" +
       "<br>ecliptic lat %{customdata[4]}°<br>%{customdata[5]}<extra></extra>" });
+  const ctr = skyXY(205, 45);                          // the three targets lie around RA 14h, Dec +45
   const geo = { projection: { type: "mollweide" }, showland: false, showcoastlines: false, showcountries: false, showocean: false,
     showframe: true, framecolor: "rgba(190,205,220,0.35)", bgcolor: "#05070a",
-    lonaxis: { showgrid: true, dtick: 30, gridcolor: "rgba(92,200,196,0.13)", range: [-180, 180] },
-    lataxis: { showgrid: true, dtick: 30, gridcolor: "rgba(92,200,196,0.13)", range: [-90, 90] } };
-  const ann = [];
+    lonaxis: { showgrid: true, dtick: 30, gridcolor: "rgba(92,200,196,0.13)", range: SKY.region ? [ctr[0] - 50, ctr[0] + 50] : [-180, 180] },
+    lataxis: { showgrid: true, dtick: 30, gridcolor: "rgba(92,200,196,0.13)", range: SKY.region ? [2, 88] : [-90, 90] } };
+  const ann = SKY.region ? [{ xref: "paper", yref: "paper", x: 0.5, y: 1.0, xanchor: "center", yanchor: "bottom", showarrow: false,
+    text: "SOLARIS-ELG · ELG-1 (Hercules), ELG-4 (Boötes), ELG-5 (Camelopardalis) · catalogue positions (Gaia DR3, 2MASS)",
+    font: { size: 11, color: "rgba(185,195,205,0.75)" } }] : [];
   const lab = SKY.frame === "gal" ? "Galactic (l, b), centre l = 0°, l increases to the left" : "Equatorial J2000, centre RA = 12h, RA increases to the left (east)";
-  Plotly.react("sky-map", tr, plotLayout({ geo, margin: { l: 5, r: 5, t: 5, b: 5 }, showlegend: true,
+  Plotly.react("sky-map", tr, plotLayout({ geo, margin: { l: 5, r: 5, t: SKY.region ? 28 : 5, b: 5 }, showlegend: !SKY.region,
     legend: { orientation: "v", x: 0, y: 0, bgcolor: "rgba(5,7,10,0.6)", font: { size: 10 } }, annotations: ann }), PLOT_CFG);
   $("#sky-frame-note").textContent = lab;
   const m = $("#sky-map");
@@ -101,11 +131,11 @@ function drawSky() {
 
 function targetTable() {
   const tb = $("#sky-table"); tb.innerHTML = "";
-  tb.append(el("tr", {}, ...["target", "RA", "Dec", "l", "b", "ecl. lat", "G", "BP−RP", "distance", "WISE visits", "forecastable", "status"].map((h) => el("th", {}, h))));
+  tb.append(el("tr", {}, ...["target", "constellation", "RA", "Dec", "l", "b", "ecl. lat", "G", "BP−RP", "distance", "WISE visits", "forecastable", "status"].map((h) => el("th", {}, h))));
   for (const r of SKY.data.targets) {
     tb.append(el("tr", { class: "click" + (r.code === SKY.cur ? " sel" : ""), onclick: () => selectSkyTarget(r.code) },
       el("td", {}, el("span", { class: "sw", style: `background:${TARGET_COLOR(r)}` }), " " + r.code),
-      el("td", {}, fmt(r.ra, 4)), el("td", {}, fmt(r.dec, 4)), el("td", {}, fmt(r.l, 2)), el("td", {}, fmt(r.b, 2)),
+      el("td", {}, r.constellation || "–"), el("td", {}, fmt(r.ra, 4)), el("td", {}, fmt(r.dec, 4)), el("td", {}, fmt(r.l, 2)), el("td", {}, fmt(r.b, 2)),
       el("td", {}, fmt(r.ecl_lat, 2)), el("td", {}, fmt(r.gaia_g, 2)), el("td", {}, fmt(r.bp_rp, 2)),
       el("td", {}, r.parallax ? `${(1000 / r.parallax).toFixed(1)} pc` : "–"),
       el("td", {}, r.n_wise_visits ?? "–"), el("td", {}, r.n_forecastable ?? "–"),
@@ -234,6 +264,12 @@ S.views.sky = {
     $("#sky-frame").onclick = () => { SKY.frame = SKY.frame === "eq" ? "gal" : "eq";
       $("#sky-frame").textContent = SKY.frame === "eq" ? "Galactic frame" : "Equatorial frame"; drawSky(); };
     $("#sky-pools").onchange = (e) => { SKY.showPools = e.target.checked; drawSky(); };
+    $("#sky-const").onchange = (e) => { SKY.showConst = e.target.checked; drawSky(); };
+    if (/[?&]region=1/.test(location.search)) { SKY.region = true; $("#sky-region").textContent = "whole sky"; }
+    $("#sky-region").onclick = () => { SKY.region = !SKY.region; $("#sky-region").textContent = SKY.region ? "whole sky" : "targets region"; drawSky(); };
+    $("#sky-png").onclick = () => Plotly.downloadImage("sky-map", { format: "png", width: 1920, height: 1080,
+      filename: `solaris-elg-sky-${SKY.region ? "region" : "all"}` });
+    try { SKY.figures = await (await fetch("data/constellations.json")).json(); } catch (e) { SKY.figures = null; }
     SURVEYS.forEach(([id, n]) => $("#sky-survey").append(el("option", { value: id }, n)));
     $("#sky-img-load").onclick = loadImagery;
   },

@@ -22,7 +22,9 @@ Searching for information anomalies in potential technosignature candidates.
 
 ## Status
 
-**Version 0.4.0** — exploratory analyses under their own frozen protocol (`exploratory.yaml`):
+**Version 0.4.1** — sky map with 16 constellation stick figures and bright stars (positions
+checked against 2MASS), the IAU constellation of each target, a "targets region" view
+(`/?region=1#/sky`) and a 1920×1080 PNG export. **0.4.0** — exploratory analyses under their own frozen protocol (`exploratory.yaml`):
 33 variants of the forecast test (W1, ZTF g, optical lag 0–180 d, window 30/90 d, PSF screen),
 each with its own red-noise null; memory of the W2 history; dips and recovery in ZTF against a
 matched OU null; BH FDR; **Exploratory** screen. **0.3.0** — information layer (first step of 1.0.0): SOLARIS information metrics on
@@ -40,10 +42,10 @@ after the download. 0.1.0 brought the repository, stack, audit, ingestion and Ob
 
 | | |
 |---|---|
-| Portainer | import `dist/solaris-elg-0.4.0.tar`, add the stack from `dist/docker-compose.portainer.yml`; details in [docs/PORTAINER.md](docs/PORTAINER.md) |
+| Portainer | import `dist/solaris-elg-0.4.1.tar`, add the stack from `dist/docker-compose.portainer.yml`; details in [docs/PORTAINER.md](docs/PORTAINER.md) |
 | Development | `docker compose up -d --build` → http://localhost:8091 |
-| Tests | `docker run --rm --entrypoint python solaris-elg:0.4.0 -m pytest -q tests` |
-| Release | `scripts/build_release.sh 0.4.0` (build, tests, compose validation, `docker save`, SHA256SUMS) |
+| Tests | `docker run --rm --entrypoint python solaris-elg:0.4.1 -m pytest -q tests` |
+| Release | `scripts/build_release.sh 0.4.1` (build, tests, compose validation, `docker save`, SHA256SUMS) |
 
 Defaults: host port **8091** (`ELG_PORT`), volume **`solaris-elg-data`** at `/data`, network
 **`solaris-elg-net`**. It runs on a host without SOLARIS and next to it (SOLARIS uses 8090).

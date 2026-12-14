@@ -356,8 +356,23 @@ def test_sky_map(client):
     d = client.get("/api/sky").json()
     assert [t["code"] for t in d["targets"]] == ["ELG-4", "ELG-1", "ELG-5"]
     assert all(-90 <= t["b"] <= 90 and t["status"] for t in d["targets"])
+    assert [t["constellation"] for t in d["targets"]] == ["Boötes", "Hercules", "Camelopardalis"]   # IAU boundaries
     assert {w["code"] for w in d["withdrawn"]} == {"ELG-2", "ELG-3"}
     fld = client.get("/api/sky/ELG-4").json()
     assert fld["code"] == "ELG-4" and isinstance(fld["pool"], list) and isinstance(fld["neighbours"], list)
     assert all(p["state"] in ("kept", "lost", "pool") for p in fld["pool"])
     assert client.get("/api/sky/ELG-9").status_code == 404
+
+
+def test_constellation_figures():
+    """0.4.1: every stick-figure star lies inside its own constellation (IAU boundaries)."""
+    import json
+    from astropy.coordinates import SkyCoord, get_constellation
+    import astropy.units as u
+    from elg import config
+    d = json.loads((config.FRONTEND_DIR / "data" / "constellations.json").read_text(encoding="utf-8"))
+    assert len(d["constellations"]) >= 10
+    for c in d["constellations"]:
+        pts = [p for line in c["lines"] for p in line]
+        names = get_constellation(SkyCoord([p[0] for p in pts] * u.deg, [p[1] for p in pts] * u.deg), short_name=True)
+        assert set(names) == {c["abbr"]}, (c["name"], set(names))

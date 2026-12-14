@@ -180,3 +180,12 @@ export work.
 - Plot layouts now merge axis styles (grid colours were lost when a view set an axis).
 - Tests: 48 pass (7 new: defaults reproduce the primary, lag shift, training window, grid,
   injected dips found with fall/recovery, Kaplan–Meier and binomial, separate protocol).
+
+## 2026-12-14 · 0.4.1 · constellations on the sky map (presentation only)
+
+- 16 stick figures (traditional shapes) and 13 named bright stars in `frontend/data/constellations.json`.
+  Positions: 124 of 127 matched to 2MASS PSC (IRSA) within 0.1°; two typed positions were wrong
+  (α Com, θ¹ Tau), corrected and re-matched; ζ UMi is saturated in 2MASS and keeps its catalogue
+  value (listed as `unverified`). A test checks every figure star lies in its own IAU constellation.
+- Targets: ELG-4 Boötes (about 5° from Arcturus), ELG-1 Hercules, ELG-5 Camelopardalis (astropy, IAU boundaries).
+- No analysis, protocol or result changed.
