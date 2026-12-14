@@ -7,7 +7,7 @@
 | 0.2.1 | Sky screen (all-sky map, fields, optional imagery); verdict on the Overview card | The three targets and their fields on the sky | ✅ 2026-12-14 |
 | 0.3.0 | Information layer: secondary protocol, admissibility, matched OU null, recovery, FDR, Information screen | SOLARIS metrics for ELG-4 with N/A reasons | ✅ 2026-12-14 |
 | 0.4.0 | Secondary analyses: optical–IR lags, W1, long vs short history, dips and recovery; PSF-screen variant of the primary test (exploratory) | Lag and dip results in one FDR family | ✅ 2026-12-14 |
-| 0.5.0 | Controls v2 (new primary protocol version, exploratory): amplitude-matched controls from a wider field; Standard/Extended | Exchangeable controls or a documented reason | |
+| 0.5.0 | Controls v2 (new primary protocol version, exploratory): amplitude-matched controls from a wider field; Standard/Extended | Exchangeable controls or a documented reason | ✅ |
 | 1.0.0 | Three targets, controls, secondary analyses, export, deployment tests | Repeatable experiment and an independent Portainer package | |
 
 ## 0.2.0 — done
@@ -33,6 +33,13 @@ window 30/90 d) plus a PSF-screened primary variant, each with 99 red-noise real
 own sampling; memory (expanding vs last 4 units, descriptive); dips from a running median
 (±30 d, ±5 d excluded, < −3σ on ≥ 2 nights), fall and recovery assessed separately with
 censoring, confirmation in the other band, matched OU null (199); BH FDR. Results: RESULTS R-E9.
+
+## 0.5.0 — controls v2
+
+`controls_v2.yaml` (own freeze state): variability-matched controls from the whole ZTF sky
+(Gaia DR3 variability index ×1.5, looser colour and magnitude; "variability first", chosen by
+the user 2026-12-14 among three designs); standard (|b| ≥ 20°) and extended (|b| ≥ 10°) scopes;
+the identical frozen test; one-sided p; Holm. Panel "Controls v2" on Controls & Models.
 
 ## 1.0.0 — to do
 

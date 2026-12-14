@@ -224,3 +224,35 @@ Exploratory protocol `1f092a8c7dff` frozen on the server. ELG-4 identical to the
 volume (reference variant Δ −0.120; W1 variants p 0.01–0.02; g dips 3 events, p 0.015);
 ELG-1 and ELG-5: no feasible variant, too few nights for dips. 19 tests, none at q ≤ 0.05
 (smallest q 0.063).
+
+## Version 0.5.0 — controls v2 and the January 2024 check (development volume, 2026-12-14)
+
+### R-E10 ELG-4 January 2024: brightening is the star's own, not a field-wide systematic
+
+Single NEOWISE exposures (`scripts/neowise_epoch_check.py`, exploratory, no protocol). The pass at
+MJD 60326.7 has 11 exposures, W1 30.8–32.4 mJy; pass median 31.10 mJy, +4.0 % over the median of
+the other 28 passes (z = 2.3 against the pass's own scatter); W2 +1.6 % (z = 0.8). The 74 field
+stars of the 0.2.0 pool (≤ 5°), same pass ±15 d: W1 median +0.06 % (5–95 %: −0.92 … +0.83 %),
+W2 median −0.28 % (95 %: +0.72 %). ELG-4 lies above every field star in both bands, so the pass
+is not a calibration offset. But it is the highest of ELG-4's 29 passes in a range of
+29.2–31.1 mJy, and the next pass (MJD 60487.6) is also high (30.76). It is consistent with the
+star's own variability; one high pass is not evidence for a separate event.
+
+### R-E11 ELG-4 controls v2: enough comparable stars on variability, amplitude and coverage; not on W2 S/N
+
+Protocol `controls_v2.yaml` (`f5fb489026e1`, frozen on dev; re-analysis, the target Δ was known).
+Gaia DR3 stars within ×1.5 of ELG-4's variability index (0.081) over the ZTF sky
+(dec ≥ −28°, |b| ≥ 20°; 170 tiles of 10°): 175 candidates, all downloaded.
+
+- Lost 151: 92 primary test not feasible (optical coverage), 55 crowded, 4 ZTF training
+  amplitude outside ×2. Kept **24** (minimum 19).
+- Balance (target percentile among controls): variability index 79 % (yes), ZTF training
+  amplitude 25 % (yes), **W2 S/N 100 % (no: 221 vs controls 34–209, 95 % 190)**; reported only:
+  n_test 5 vs median 5 (71 %), G 29 %, BP−RP 83 %, parallax 96 %, |b| 100 %.
+- Δ: target −0.120; controls median −0.026, 95 % 0.665. 19 of 24 controls have Δ ≥ target:
+  p = 0.80 (resolution 0.04).
+- Frozen rule: not interpretable (not exchangeable on W2 S/N). Descriptively, ELG-4's Δ is
+  ordinary among stars of the same variability; the higher S/N of ELG-4 would make a real
+  optical term easier, not harder, to see.
+- Variability-first selection solved the 0.2.0 problem (amplitude: 1/50 kept, now 24/175, with
+  the amplitude centred). Controls cannot add power: ELG-4 still has 5 test units.

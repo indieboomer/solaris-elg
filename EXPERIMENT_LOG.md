@@ -192,3 +192,22 @@ export work.
 
 - Server: 0.4.1 deployed (user's request; no job was running); exploratory job 4 (user's
   request) froze `1f092a8c7dff`; results identical to the development volume.
+
+## 2026-12-14 · 0.5.0 · controls v2 (variability first) and the January 2024 check
+
+- User's choice: select controls by Gaia variability first. `controls_v2.yaml` copies every
+  analysis section of `protocol.yaml` unchanged (tested) and adds only the control selection;
+  its `notes_before_freeze` list what was known (target Δ −0.120, 0.2.0 controls 1/50).
+- Gaia feasibility before freezing: within 30°, 34 matched stars within ×3 of the variability;
+  the whole ZTF sky was needed.
+- Dev job 10 cancelled: 25° Gaia cones near the plane timed out at IRSA with nothing returned.
+  Changed before any control was evaluated: 10° tiles, centres away from the plane, 900 s
+  timeout, 3 parallel queries (protocol text updated and noted before its freeze).
+- Job 11 failed (one tile "ran but timed out" at IRSA): cones now split into 7 sub-cones, up to
+  depth 2. Job 12 failed after the tiles (empty tiles without dtypes); columns cast to numbers.
+  Job 13 failed in the forecast of a control with no NEOWISE units (empty table, object
+  dtype); unit columns cast to numbers. None of these touched a control's result. Job 14: R-E11.
+- `scripts/neowise_epoch_check.py`: per-pass medians of single exposures for ELG-4 and the 0.2.0
+  field pool (cached data). R-E10.
+- Tests: 53 pass.
+

@@ -218,6 +218,24 @@ relative flux per object id; WISE single exposures inside visits.
   than recoveries (binomial against the pooled null fraction).
 - **Inference:** BH FDR (q = 0.05) over all variant and dip p-values of all targets.
 
+## 5d. Controls v2 (0.5.0, `controls_v2.yaml`)
+
+- **Why:** ELG-4's Gaia DR3 variability index sqrt(n_obs)/(flux/error) is 0.081; among 4438
+  stars matched on G, BP−RP and parallax within 30° only one exceeds 0.05. Controls matched on
+  the catalogue alone are 2–10× quieter, so their Δ answers a different question.
+- **Selection:** variability index within ×1.5 of the target; G ± 1.5 mag; BP−RP from −0.45 to
+  +0.95 of the target; parallax ≥ ⅓ of the target's; RUWE < 1.4. Sky: Dec ≥ −28° and |b| ≥ 20°
+  ("standard") or ≥ 10° ("extended"), queried as 25° cones on a deterministic grid. Ranked by
+  a distance in (log variability ratio, G, colour, log parallax); seeded tie-break.
+- **After download:** crowding, feasibility of the frozen test, ZTF r training amplitude
+  within ×2 of the target's. All passing candidates are kept (no target n).
+- **Inference:** p = (1 + #controls with Δ ≥ target Δ)/(1 + n), one-sided; interpretable only
+  if n ≥ 19 and the target lies inside the 5–95 % range of the variability index, ZTF amplitude
+  and W2 S/N of the controls (G, colour, parallax, |b|, ecliptic latitude reported). Holm over 3.
+- **Status:** a re-analysis. The data, design, model and result sections are copied verbatim from
+  `protocol.yaml` (tested), so the target Δ is the confirmatory number; the confirmatory record
+  is not replaced.
+
 ## 6. Independence
 
 All ZTF and NEOWISE data up to the author's selection date may have been inspected by the

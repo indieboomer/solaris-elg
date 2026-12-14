@@ -1,0 +1,116 @@
+# SOLARIS-ELG controls v2 protocol (0.5.0). A re-analysis of the primary test with a new
+# control design; it has its own SHA and freeze state. The primary record (protocol.yaml,
+# 9811228f07d5) is never changed. Sections data, design, models, result and simulation are
+# copied verbatim from protocol.yaml (checked by a test), so the target's Δ is the same number.
+protocol_version: "0.5.0"
+written: "2026-12-14"
+kind: "re-analysis (exploratory): the target Δ (-0.120 for ELG-4) was known when this was written"
+
+notes_before_freeze:
+  - "Known beforehand: ELG-4 Δ = -0.120 (confirmatory run), the 0.2.0 controls (1 of 50 kept; 39 lost on
+     the optical amplitude ratio, 27 not feasible) and the server exploratory results (R-E9)."
+  - "Known beforehand (catalogue only, no light curve): the Gaia DR3 variability index
+     sqrt(phot_g_n_obs)/phot_g_mean_flux_over_error is 0.081 for ELG-4; among 4438 stars matched as
+     in 0.2.0 within 30 deg only one exceeds 0.05; 12 stars within 30 deg pass the v2 catalogue cuts."
+  - "Design chosen by the user on 2026-12-14 among three options shown with these counts:
+     'variability first'. No control light curve or Δ was looked at before this file was written."
+  - "Tile radius changed from 25 to 10 deg after a first development run (job 10) timed out on its first
+     tile near the Galactic plane; no candidate, light curve or control Δ had been returned."
+
+decisions_before_unblinding:
+  # Taken on window geometry and coverage only (RESULTS R-E3, R-E4); no flux value was used.
+  - "Forecast unit = NEOWISE pass: visits (gap > 1 d) whose start lies less than the optical window
+     (30 d) after the end of the previous visit share optical nights and are merged into one unit."
+  - "Only NEOWISE units are forecast; AllWISE (2010-2011) epochs predate ZTF and are not used."
+  - "M0 and M1 are trained on the same usable units (units with the optical feature)."
+
+data:
+  ir_band: W2
+  ir_instrument: NEOWISE
+  visit_gap_days: 1.0
+  merge_units_closer_than_days: 30.0
+  unit_flux: inverse-variance mean of the W2 exposures; error = max(formal, scatter / sqrt(n))
+  optical_band: r
+  optical_window_days: 30.0
+  optical_min_nights: 3
+  optical_reference: "per ZTF object id, median nightly flux of all earlier nights (past only)"
+  optical_min_reference_nights: 5
+  optical_feature: "median over the window nights of (night flux / reference - 1), object ids pooled"
+  band_substitution_in_primary_test: false
+
+design:
+  min_train_units: 6
+  min_test_units: 4
+  min_test_seasons: 2
+  window: expanding
+  short_series_train_units: 8      # below this only the constant model is used
+
+models:
+  standardisation: "y and x standardised with training-set mean and standard deviation only"
+  families: [constant, trend, ou]   # Gaussian-process forms with measurement errors
+  mean_prior_sd: 3.0                # standardised units
+  trend_prior_sd_per_year: 1.0
+  beta_prior_sd: 1.0                # ridge prior of the optical coefficient (standardised)
+  ou_tau_bounds_days: [30.0, 3000.0]
+  selection: "AICc weights on the training units, computed for M0; M1 uses the same weights"
+  m1: "M0 of the same family plus one optical term"
+
+result:
+  delta: "mean over test units of log p(W2 | M1) - log p(W2 | M0), nats per unit"
+  also: [mae_difference, per_unit_contribution, leave_one_unit_out, leave_one_season_out]
+  causal_interpretation: false
+
+simulation:
+  m_quick: 99
+  m_standard: 999
+  sampling: "real unit times, errors and ZTF r nights of each target"
+  marginal_parameters: "optical and W2 variance taken from each series alone (never the joint)"
+  optical_ou_tau_days: 60.0
+  ir_ou_tau_days: 300.0
+  reference_null: red_noise           # its 95th percentile of delta is the detection threshold
+  scenarios: [measurement_noise, red_noise, common_trend, spots, dust_occultation, neighbour_blend]
+  positive_control:
+    explained_fraction: [0.25, 0.5, 0.75, 0.9]
+    lag_days: [0, 30, 90]
+  minimal_effect_of_interest: {explained_fraction: 0.5, lag_days: 0}
+  power_threshold: 0.8
+  dust_ir_to_optical_depth_ratio: 0.1
+  spot_ir_to_optical_amplitude_ratio: 0.3
+  rotation_period_days: 1.0
+
+controls:
+  version: 2
+  selection: variability_first
+  catalogue: "Gaia DR3 (gaia_dr3_source at IRSA)"
+  variability_index: "sqrt(phot_g_n_obs) / phot_g_mean_flux_over_error (Gaia DR3, 2014-2017)"
+  match:
+    variability_ratio_max: 1.5        # index within [1/1.5, 1.5] x target
+    g_mag_tolerance: 1.5
+    bp_rp_window: [-0.45, 0.95]       # relative to the target (ELG-4: 1.41-2.81)
+    min_parallax_over_target: 0.33
+    max_ruwe: 1.4
+  sky:                                # chosen per run; the scope is part of the result record
+    standard: {dec_min: -28.0, abs_b_min: 20.0}
+    extended: {dec_min: -28.0, abs_b_min: 10.0}
+    tile_radius_deg: 10.0             # cones on a deterministic grid; union, duplicates removed (implementation only:
+                                      # the candidate set is defined by the region and the cuts, not by the tiles)
+  exclude: "all ELG targets and withdrawn objects within 5 arcsec; the target itself"
+  ranking: "distance in (log ratio of variability / log 1.5, dG / 1.5, d(BP-RP) / 0.7, log parallax ratio);
+            ties broken by a seeded permutation"
+  seed: 20261218
+  n_max_download: 300                 # all candidates if fewer
+  after_download:
+    crowding: "a Gaia source within 6 arcsec and < 4 mag fainter: lost"
+    require_feasible_test: true
+    ztf_training_amplitude_ratio_max: 2.0   # robust sd of ZTF r before the first test unit, either direction
+  calibration_split: "none: no parameter is calibrated on controls"
+  p_value: "(1 + #controls with delta >= target delta) / (1 + #controls), one-sided"
+  exchangeable_if: "target inside the 5-95 % range of the controls for variability_index, opt_amp_train and w2_snr"
+  reported_not_required: [g, bp_rp, parallax, abs_b, ecl_lat, n_test]
+  min_controls: 19                    # p resolution 0.05; fewer: comparison reported as not interpretable
+
+inference:
+  alpha: 0.05
+  multiplicity: holm
+  n_primary_tests: 3                # ELG-1, ELG-4, ELG-5; a missing test keeps its slot with p = 1
+  retrospective: true               # targets were selected with access to the same archives

@@ -22,7 +22,10 @@ Searching for information anomalies in potential technosignature candidates.
 
 ## Status
 
-**Version 0.4.1** — sky map with 16 constellation stick figures and bright stars (positions
+**Version 0.5.0** — controls v2 (`controls_v2.yaml`, re-analysis): stars of similar Gaia
+variability from the whole ZTF sky, same frozen test; ELG-4: 24 controls kept, matched on
+variability and optical amplitude, not on W2 S/N (p = 0.80, not interpretable; RESULTS R-E11).
+January 2024 single-exposure check (R-E10). **0.4.1** — sky map with 16 constellation stick figures and bright stars (positions
 checked against 2MASS), the IAU constellation of each target, a "targets region" view
 (`/?region=1#/sky`) and a 1920×1080 PNG export. **0.4.0** — exploratory analyses under their own frozen protocol (`exploratory.yaml`):
 33 variants of the forecast test (W1, ZTF g, optical lag 0–180 d, window 30/90 d, PSF screen),
@@ -44,8 +47,8 @@ after the download. 0.1.0 brought the repository, stack, audit, ingestion and Ob
 |---|---|
 | Portainer | import `dist/solaris-elg-0.4.1.tar`, add the stack from `dist/docker-compose.portainer.yml`; details in [docs/PORTAINER.md](docs/PORTAINER.md) |
 | Development | `docker compose up -d --build` → http://localhost:8091 |
-| Tests | `docker run --rm --entrypoint python solaris-elg:0.4.1 -m pytest -q tests` |
-| Release | `scripts/build_release.sh 0.4.1` (build, tests, compose validation, `docker save`, SHA256SUMS) |
+| Tests | `docker run --rm --entrypoint python solaris-elg:0.5.0 -m pytest -q tests` |
+| Release | `scripts/build_release.sh 0.5.0` (build, tests, compose validation, `docker save`, SHA256SUMS) |
 
 Defaults: host port **8091** (`ELG_PORT`), volume **`solaris-elg-data`** at `/data`, network
 **`solaris-elg-net`**. It runs on a host without SOLARIS and next to it (SOLARIS uses 8090).

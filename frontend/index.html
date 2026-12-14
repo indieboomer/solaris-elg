@@ -161,6 +161,26 @@
       </div>
       <div class="panel"><h4>Lost controls (with reasons)</h4><div class="scroll" style="max-height:220px"><table class="table" id="ctl-lost"></table></div></div>
     </div>
+    <div class="panel hero" style="margin-top:1rem">
+      <div class="eyebrow">Controls v2 · re-analysis (0.5.0)</div>
+      <h3>Variability-matched controls from the whole ZTF sky</h3>
+      <p class="muted small">ELG-4 varies about ten times more than stars of its colour, magnitude and distance in its own field,
+        so the 0.2.0 controls (1 of 50 kept) could not answer the question. Here controls are chosen by the Gaia DR3 variability
+        index (within ×1.5 of the target), with looser colour and magnitude, from the whole sky that ZTF observes. Each gets the
+        identical frozen test. The target Δ was known when this protocol was written, so this is a re-analysis; the confirmatory
+        record above is not replaced. Nothing here bears on life or technology.</p>
+      <div id="cv-protocol" class="small"></div>
+      <pre id="cv-yaml" class="tiny scroll hidden" style="max-height:380px"></pre>
+    </div>
+    <div class="panel"><h4>Summary (Holm over 3 targets)</h4><div class="scroll"><table class="table" id="cv-summary"></table></div></div>
+    <div class="tiny muted" id="cv-na"></div>
+    <div id="cv-body" class="hidden">
+      <div class="grid2">
+        <div class="panel"><h4>Δ against optical amplitude</h4><div id="cv-scatter" class="plot"></div><div class="tiny muted" id="cv-note"></div></div>
+        <div class="panel"><h4>Feature balance</h4><div class="scroll"><table class="table" id="cv-balance"></table></div></div>
+      </div>
+      <div class="panel"><h4>Lost candidates (with reasons)</h4><div class="scroll" style="max-height:220px"><table class="table" id="cv-lost"></table></div></div>
+    </div>
   </section>
 
   <!-- INFORMATION ----------------------------------------------------------------------->
@@ -286,6 +306,7 @@
 <script src="js/center.js"></script>
 <script src="js/evidence.js"></script>
 <script src="js/controls.js"></script>
+<script src="js/controls_v2.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/information.js"></script>
 <script src="js/exploratory.js"></script>

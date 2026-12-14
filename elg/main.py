@@ -21,7 +21,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import analysis, archive, audit, config, controls, db, evidence, experiment, exploratory_jobs, information_jobs, jobs, protocol, sky, targets  # register job types
+from . import analysis, archive, audit, config, controls, controls_v2, db, evidence, experiment, exploratory_jobs, information_jobs, jobs, protocol, sky, targets  # register job types
 
 
 @asynccontextmanager
@@ -370,6 +370,23 @@ def exploratory_summary():
         sha = None
     return {**s, "exploratory_protocol": {"sha": protocol.sha_of(protocol.current_text("exploratory")), "frozen_sha": sha,
                                           "state": protocol.state("exploratory"), "text": protocol.current_text("exploratory")}}
+
+
+@app.get("/api/controls_v2")
+def controls_v2_summary(scope: str = "standard"):
+    s = controls_v2.summary(scope)
+    try:
+        sha = protocol.active("controls_v2")[0]
+    except RuntimeError:
+        sha = None
+    return {**s, "controls_v2_protocol": {"sha": protocol.sha_of(protocol.current_text("controls_v2")), "frozen_sha": sha,
+                                          "state": protocol.state("controls_v2"), "text": protocol.current_text("controls_v2")}}
+
+
+@app.get("/api/controls_v2/{code}")
+def controls_v2_detail(code: str, scope: str = "standard"):
+    t = _code(code)
+    return controls_v2.load(t["code"], scope) or {"code": t["code"], "scope": scope, "status": "not run"}
 
 
 @app.get("/api/exploratory/{code}")

@@ -1,0 +1,4 @@
+arch=amd64 os=linux local_image_id=sha256:5a472fc10cccbdc991b01f3547c04b7d3c57e3115fc74a103606723690d20fc0
+config_digest=4f276a2198e4a9b78c7d212eb3236008d8fb3977aeea12433aeea0d43e50c709
+# local_image_id is the OCI index digest with the containerd store (Docker Desktop);
+# a classic Docker engine (e.g. the Portainer host) reports the config digest as the image ID.

@@ -52,10 +52,10 @@ def _read(entry: dict) -> pd.DataFrame:
         return _csv(f.read())
 
 
-def tap(source: str, url: str, query: str, target: str, release: str, esa: bool = False, refresh=False):
+def tap(source: str, url: str, query: str, target: str, release: str, esa: bool = False, refresh=False, timeout: float = 300):
     data = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query} if esa else \
         {"QUERY": query, "FORMAT": "csv"}
-    e = archive.fetch(source, url, data, target=target, release=release, count=archive.csv_rows, refresh=refresh)
+    e = archive.fetch(source, url, data, target=target, release=release, count=archive.csv_rows, refresh=refresh, timeout=timeout)
     return _read(e), e
 
 

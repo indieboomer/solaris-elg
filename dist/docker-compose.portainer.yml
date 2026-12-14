@@ -1,8 +1,8 @@
-# Portainer stack "solaris-elg" (Docker Standalone) for the image imported from dist/solaris-elg-0.4.1.tar
+# Portainer stack "solaris-elg" (Docker Standalone) for the image imported from dist/solaris-elg-0.5.0.tar
 # (Images -> Import). No build, no code bind mounts, the image is never pulled from a registry.
 services:
   solaris-elg:
-    image: solaris-elg:0.4.1
+    image: solaris-elg:0.5.0
     pull_policy: never
     container_name: solaris-elg
     restart: unless-stopped
